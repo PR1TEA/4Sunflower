@@ -30,6 +30,9 @@ class TranslationConsistencyTest {
         "language_japanese",
         "language_simplified_chinese",
         "language_traditional_chinese",
+        "about_developer_name",
+        "about_copyright",
+        "about_license_value",
     )
 
     @Test

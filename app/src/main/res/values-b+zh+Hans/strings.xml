@@ -130,4 +130,13 @@
     <string name="sort_imported">最近导入</string>
     <string name="sort_title">标题</string>
     <string name="reader_toc">目录</string>
+    <!-- 关于 -->
+    <string name="settings_about">关于</string>
+    <string name="about_developer">开发者</string>
+    <string name="about_version">版本</string>
+    <string name="about_license">许可证</string>
+    <string name="about_license_note">本应用是自由软件，依 GNU General Public License 第 3 版发布，不提供任何担保。</string>
+    <string name="about_trademark_notice">Android、Google Play 与 Google Play 标志是 Google LLC 的商标。本应用与 Google 无隶属关系，也未经 Google 认可或赞助。</string>
+    <string name="about_third_party_notice">本应用使用 AndroidX、Jetpack Compose 与 Room（版权归 The Android Open Source Project 所有，Apache License 2.0），以及 Kotlin（版权归 JetBrains 所有，Apache License 2.0）。</string>
+
 </resources>

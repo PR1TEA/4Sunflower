@@ -1,83 +1,68 @@
-# 4Sunflower 技術棧
+# 4Sunflower Tech Stack
 
-這篇文章說明 4Sunflower 目前使用的技術，以及每一個選擇背後的理由。
+This built-in article doubles as a sample document. It shows how the reader renders headings, lists, quotes, code blocks and links — and documents the stack behind it.
 
-## 定位
+## What this app is
 
-4Sunflower（太陽花）是一個離線優先的 Markdown 閱讀器：不做編輯、不連伺服器、不依賴 WebView，只負責把寫好的文件排版成適合長時間閱讀的樣子。
+4Sunflower is an offline-first Markdown reader built for long-form reading. It does not edit files, does not use a WebView, and needs no network connection.
 
-> 閱讀器的工作是把內容呈現好，而不是把內容變成自己的格式。
+> A reader should present what was written, not take ownership of it.
 
-## 語言與 UI
+## Language and UI
 
-- **Kotlin 2.2.10**：專案唯一的程式語言。
-- **Jetpack Compose**（BOM 2026.02.01）：整個介面都是 Composable，沒有 XML 版面。
-- **Material 3 1.4.0**：顏色、字體、元件都走 Material 3 的角色（role），因此主題只定義色票與排版，不寫死任何顏色。
-- **單一 Activity**：`MainActivity` 只負責接線與接收外部 Intent，畫面切換由 Compose 狀態驅動。
+- **Kotlin 2.2.10** — the only programming language in the project.
+- **Jetpack Compose** (BOM 2026.02.01) with **Material 3 1.4.0** — the whole interface is composable; there are no XML layouts.
+- **One Activity** — `MainActivity` only wires dependencies and receives external intents. Navigation is Compose state.
+- **No AppCompat** — the in-app language switch overrides the locale in `attachBaseContext`, so no extra framework is needed.
 
-## 建置環境
+## Build environment
 
-| 項目 | 版本 |
-| --- | --- |
-| Android Gradle Plugin | 9.5.2（使用內建 Kotlin 支援） |
-| Gradle | 9.6.0 |
-| JDK | 25 |
-| compileSdk / targetSdk | 37 |
-| minSdk | 31 |
+- Android Gradle Plugin **9.5.2** with built-in Kotlin support
+- Gradle **9.6.0**, JDK **25**
+- compileSdk and targetSdk **37**, minSdk **31**
+- Versions are managed in `gradle/libs.versions.toml`
 
-專案使用 Gradle 的 version catalog（`gradle/libs.versions.toml`）統一管理版本，並且啟用了 configuration cache。
+## Markdown parsing
 
-## Markdown 解析：自己寫
+The parser lives in the `markdown` package and has no Android dependency:
 
-解析器放在 `markdown/` 套件，刻意與 Android 完全解耦：
+- `BlockParser` is a line-based state machine for headings, lists, quotes, fenced code blocks and thematic breaks.
+- `InlineParser` scans characters for bold, italic, inline code, links and backslash escapes.
+- The AST is made of two sealed interfaces: `Block` and `Inline`.
 
-- `BlockParser`：逐行狀態機，處理標題、清單、引用、圍欄程式碼區塊、分隔線。
-- `InlineParser`：字元掃描加遞迴下降，處理粗體、斜體、行內程式碼、連結與反斜線轉義。
-- `Block` / `Inline`：以 `sealed interface` 定義的 AST。
+Because it is pure Kotlin, every parsing test runs on the JVM without a device.
 
-好處是解析器可以純 JVM 測試，不需要裝置，也不需要模擬器。第一階段刻意只支援常用子集，之後若要完整相容 CommonMark，只要替換 `MarkdownParser` 的實作，UI 完全不用改。
+## Rendering
 
-## 渲染：AST 到畫面
+`ui/markdown` maps the AST to composables:
 
-`ui/markdown/` 只認識 AST，不知道資料從哪裡來：
+- `BlockComposables` handles each block type with an exhaustive `when`, so adding a block type breaks the build until it is rendered.
+- `InlineText` builds an `AnnotatedString`; links use the official `LinkAnnotation.Url`.
+- `MarkdownContent` uses `LazyColumn`, so long articles only measure the blocks that are visible.
 
-- `BlockComposables`：每一種區塊一個 Composable，分派用窮盡的 `when`，新增區塊型別時編譯器會強制補上。
-- `InlineText`：把行內節點轉成 `AnnotatedString`，連結使用官方的 `LinkAnnotation.Url`。
-- `MarkdownContent`：`LazyColumn` 逐塊排版，長文章只量測可見範圍；外層 `SelectionContainer` 讓文字可以選取。
+## Data and storage
 
-## 資料層
+- **Room 2.8.5** with **KSP 2.3.14** stores documents, categories and tags.
+- Imported files are copied to `filesDir/library/` and named by their **SHA-256**, which makes duplicate detection and path safety trivial.
+- The database stores only the file name, never an absolute path, so backups and reinstalls do not break references.
 
-- **Room 2.8.5** 搭配 **KSP 2.3.14**：文件、分類、標籤與其關聯都存在本機資料庫。
-- 一篇文章只有一個主要分類（可為空，代表未分類），一篇文章可以有多個標籤。
-- 分類與標籤是邏輯資料，不對應磁碟上的資料夾。
+## Import
 
-## 檔案儲存
+- The Storage Access Framework picks local files.
+- `ACTION_VIEW` and `ACTION_SEND` let other apps open or share a document with 4Sunflower.
+- Imports are copied immediately, so the app never depends on a temporary URI staying valid.
 
-- 匯入的文件會複製到 App 私有的 `filesDir/library/`。
-- 檔名使用內容的 **SHA-256**，因此不需要處理中文檔名、路徑穿越或名稱衝突，也能天然去重。
-- 資料庫只儲存檔名，執行時才組出完整路徑，避免備份還原後路徑失效。
+## Localization
 
-```
-library/
-├── 3f9a1c...c2.md      ← 內容雜湊即檔名
-└── 8d47e0...a1.markdown
-```
+- English, Simplified Chinese, Traditional Chinese and Japanese.
+- Strings live in `values/`, `values-b+zh+Hans/`, `values-b+zh+Hant/` and `values-ja/`.
+- A unit test compares keys and format arguments across all four locales.
 
-## 外部檔案
+## Testing
 
-- 透過 Storage Access Framework 的 `OpenDocument` 讓使用者選檔。
-- 也支援 `ACTION_VIEW` 與 `ACTION_SEND`，出現在檔案管理員的「開啟方式」與分享面板。
-- 因為匯入時就完成複製，所以不依賴第三方提供的暫時 URI 永久有效。
+- JVM tests cover parsing, import rules, file storage, sorting, relative time and typography scaling.
+- Instrumented tests cover the Room DAOs, the repositories, URI extraction and per-locale resource resolution.
 
-## 測試
+---
 
-- **JVM 單元測試**：解析器行為（含中文與 CRLF）、匯入規則（副檔名、大小上限、檔名淨化）。
-- **Instrumented 測試**：Room 的 DAO 行為，包含刪除分類不會刪除文章、刪除標籤不會刪除文章。
-
-## 設計原則
-
-1. 只用官方 API 與 Jetpack。
-2. 不申請 `MANAGE_EXTERNAL_STORAGE` 或其他儲存權限。
-3. 離線優先，所有功能都不需要網路。
-4. 解析器與 UI 分離，任何一層都能單獨替換。
-5. 一次只加一個功能，每一步都要能建置與測試。
+Source code is licensed under GNU GPL v3.0. Copyright (C) 2026 PR1TEA.

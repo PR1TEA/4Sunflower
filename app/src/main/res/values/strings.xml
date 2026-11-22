@@ -137,4 +137,16 @@
     <string name="sort_imported">Recently imported</string>
     <string name="sort_title">Title</string>
     <string name="reader_toc">Contents</string>
+    <!-- About -->
+    <string name="settings_about">About</string>
+    <string name="about_developer">Developer</string>
+    <string name="about_version">Version</string>
+    <string name="about_license">License</string>
+    <string name="about_license_note">This app is free software released under the GNU General Public License, version 3, without any warranty.</string>
+    <string name="about_trademark_notice">Android, Google Play and the Google Play logo are trademarks of Google LLC. This app is not affiliated with, endorsed by, or sponsored by Google.</string>
+    <string name="about_third_party_notice">This app uses AndroidX, Jetpack Compose and Room (copyright The Android Open Source Project, Apache License 2.0) and Kotlin (copyright JetBrains, Apache License 2.0).</string>
+    <string name="about_developer_name" translatable="false">PR1TEA</string>
+    <string name="about_copyright" translatable="false">© 2026 PR1TEA</string>
+    <string name="about_license_value" translatable="false">GNU GPL v3.0</string>
+
 </resources>

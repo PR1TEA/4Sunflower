@@ -130,4 +130,13 @@
     <string name="sort_title">標題</string>
     <string name="reader_toc">目錄</string>
 
+    <!-- 關於 -->
+    <string name="settings_about">關於</string>
+    <string name="about_developer">開發者</string>
+    <string name="about_version">版本</string>
+    <string name="about_license">授權</string>
+    <string name="about_license_note">本應用程式為自由軟體，依 GNU General Public License 第 3 版釋出，不提供任何擔保。</string>
+    <string name="about_trademark_notice">Android、Google Play 與 Google Play 標誌是 Google LLC 的商標。本應用程式與 Google 無隸屬關係，亦未經 Google 認可或贊助。</string>
+    <string name="about_third_party_notice">本應用程式使用 AndroidX、Jetpack Compose 與 Room（版權為 The Android Open Source Project 所有，Apache License 2.0），以及 Kotlin（版權為 JetBrains 所有，Apache License 2.0）。</string>
+
 </resources>
