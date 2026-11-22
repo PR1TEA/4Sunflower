@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 PR1TEA
+
 package dev.pr1tea.foursunflower.data.local
 
 import android.content.Context

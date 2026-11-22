@@ -1,0 +1,79 @@
+# 4Sunflower
+
+離線優先的 Markdown 閱讀器。匯入 `.md`、`.markdown`、`.mdx`，在自己的書庫裡閱讀、分類與標註。
+
+## 功能
+
+- **匯入**：App 內建檔案選擇器（Storage Access Framework），也支援從檔案管理員、其他 App 以「開啟方式」或「分享」匯入
+- **書庫**：搜尋、最近閱讀、依分類與標籤組合篩選
+- **分類**：新增、改名、換色、刪除（文章會回到「未分類」，不會被刪除）
+- **標籤**：一篇文章可有多個標籤，可依標籤篩選
+- **閱讀**：原生 Compose 渲染 Markdown，不使用 WebView；可選取文字
+- **主題**：淺色、深色、跟隨系統
+
+## 建置
+
+```bash
+./gradlew :app:assembleDebug        # 產生 debug APK
+./gradlew :app:testDebugUnitTest    # JVM 單元測試
+./gradlew :app:lintDebug            # Android Lint
+```
+
+| 項目 | 版本 |
+| --- | --- |
+| JDK | 25 |
+| Gradle | 9.6.0（wrapper） |
+| Android Gradle Plugin | 9.5.2（內建 Kotlin 2.2.10） |
+| compileSdk / targetSdk | 37 |
+| minSdk | 31 |
+
+## 資料與隱私
+
+- 匯入的文件會複製到 App 私有的 `filesDir/library/`，檔名為內容的 SHA-256
+- 中繼資料存在同一個 App 私有目錄下的 Room 資料庫 `foursunflower.db`
+- 不申請任何儲存權限，不使用 `MANAGE_EXTERNAL_STORAGE`
+- 不需要網路，App 不含任何連線功能
+- 文件庫與資料庫已排除於系統備份與裝置移轉（見 `res/xml/`）
+- 原始檔案不會被修改、移動或刪除
+
+## 授權
+
+```
+Copyright (C) 2026 PR1TEA
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, version 3.
+```
+
+本專案以 **GNU General Public License 第 3 版（GPL-3.0-only）** 釋出。
+完整授權條文見 [`LICENSE`](./LICENSE)，原文取自
+<https://www.gnu.org/licenses/gpl-3.0.txt>（未經修改，SHA-256 `3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986`）。
+
+### 無擔保聲明
+
+本程式基於「希望它有用」而散布，但**不提供任何擔保**，甚至不包含適售性或特定用途適用性的默示擔保。詳見 GNU GPL 第 15、16 條。
+
+你應該已隨本程式收到一份 GNU General Public License；若沒有，請見 <https://www.gnu.org/licenses/>。
+
+### 原始碼
+
+本儲存庫即為本程式的完整對應原始碼。若你要散布本程式的二進位檔，GPL 第 6 條要求你同時提供對應原始碼。
+
+### 第三方元件
+
+本專案使用下列以 Apache License 2.0 釋出的元件，它們與 GPLv3 相容，且各自仍受原授權條款約束：
+
+| 元件 | 授權 |
+| --- | --- |
+| Kotlin（標準庫、Compose 編譯器外掛） | Apache License 2.0 |
+| AndroidX Core、Activity、Lifecycle | Apache License 2.0 |
+| Jetpack Compose（UI、Foundation、Runtime） | Apache License 2.0 |
+| Material 3 | Apache License 2.0 |
+| Room | Apache License 2.0 |
+| Gradle / Android Gradle Plugin / KSP | Apache License 2.0 |
+
+### 圖示與文字內容
+
+- 介面圖示（`res/drawable/ic_*.xml`）為本專案自繪的 vector drawable，未取自第三方圖示集
+- `res/raw/sample_tech_stack.md` 為本專案原創內容
