@@ -14,7 +14,7 @@ android {
         applicationId = "dev.pr1tea.foursunflower"
         minSdk = 31
         targetSdk = 37
-        versionCode = 2
+        versionCode = 3
         versionName = "0.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

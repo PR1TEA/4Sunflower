@@ -24,6 +24,7 @@
 - 搜尋標題與原始檔名
 - 篩選：全部、最近閱讀、未分類，可再疊加標籤
 - 排序：最近閱讀、最近匯入、標題
+- 備份：匯出書庫為 zip（資料庫與所有文件副本），可再匯入還原
 - 最近閱讀區塊，顯示相對時間（剛剛 / N 分鐘前 / N 天前 / 日期）
 - 文件卡片顯示標題、分類色點、標籤
 
@@ -67,7 +68,7 @@ adb install releases/v0.1/4Sunflower-v0.1.0.apk
 或在手機上直接開啟 APK（需允許安裝未知來源應用程式）。首次啟動會自動匯入一篇內建的四語系技術棧文章作為示例。
 
 ```
-SHA-256  1ec95a29f4e393e093018f7cf21d2e55a90a50e910f9d78cb58d96a9b44024d1
+SHA-256  51b6c2af0efbeb10b14c3a65aa429d0cf496ebaeee0e05ef4a3608f1a1d073c6
 ```
 
 APK 由 PR1TEA 的 release key 簽署（APK Signature Scheme v3）。之後的版本必須使用同一把金鑰才能直接覆蓋安裝。
@@ -164,6 +165,7 @@ adb shell am instrument -w dev.pr1tea.foursunflower.test/androidx.test.runner.An
 - 書庫排序只套用在首頁，分類／標籤頁固定依最近閱讀
 - 檔案管理員若只回報 `application/octet-stream` 且 URI 路徑不含副檔名，可能不會出現在「開啟方式」（Android 意圖比對限制）
 - 未針對平板與折疊機的大螢幕設計專屬版面
+- 匯入備份是「整批取代」目前的書庫，不是合併
 - 0.x 版本仍可能調整資料庫結構
 
 ## 授權

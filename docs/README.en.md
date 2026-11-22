@@ -24,6 +24,7 @@ An offline-first Markdown reader for Android. Import `.md`, `.markdown` and `.md
 - Search titles and original file names
 - Filters: All, Recently read, Uncategorized — stackable with a tag filter
 - Sorting: recently read, recently imported, title
+- Backup: export the library as a zip (database plus every document copy) and restore it later
 - "Recently read" section with relative timestamps (just now / N min ago / N days ago / date)
 - Cards show title, category colour dot and tags
 
@@ -67,7 +68,7 @@ adb install releases/v0.1/4Sunflower-v0.1.0.apk
 Or open the APK on your phone (you will need to allow installing from unknown sources). On first launch the app imports a built-in article about its own tech stack, written in all four languages.
 
 ```
-SHA-256  1ec95a29f4e393e093018f7cf21d2e55a90a50e910f9d78cb58d96a9b44024d1
+SHA-256  51b6c2af0efbeb10b14c3a65aa429d0cf496ebaeee0e05ef4a3608f1a1d073c6
 ```
 
 The APK is signed with PR1TEA's release key (APK Signature Scheme v3). Future versions must be signed with the same key to install as an update.
@@ -164,6 +165,7 @@ Coverage: Markdown parsing, import rules, file storage, sorting, relative time, 
 - Sorting is applied on the library screen only; category and tag screens always use recently-read order
 - If a file manager reports `application/octet-stream` with a URI path that has no file extension, 4Sunflower may not appear in the "open with" list (an Android intent-matching limitation)
 - No dedicated layout for tablets or foldables
+- Importing a backup replaces the whole library rather than merging
 - Database schema may still change during 0.x releases
 
 ## License
