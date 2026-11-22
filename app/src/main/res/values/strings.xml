@@ -10,6 +10,7 @@
     <string name="library_section">我的書庫</string>
     <string name="reading_minutes">%1$d 分鐘</string>
     <string name="untitled_document">未命名文件</string>
+    <string name="open_failed">無法開啟這個檔案</string>
 
     <!-- 設定 -->
     <string name="settings_title">設定</string>

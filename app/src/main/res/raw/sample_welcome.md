@@ -25,7 +25,7 @@ Markdown 用最少的符號換取清楚的結構。你寫下的是**純文字**�
 fun greet(name: String): String = "你好，$name"
 
 fun main() {
-    println(greet("向日葵"))
+    println(greet("太陽花"))
 }
 ```
 

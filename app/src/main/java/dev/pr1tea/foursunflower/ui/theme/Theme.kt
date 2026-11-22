@@ -84,11 +84,11 @@ private val DarkColorScheme = darkColorScheme(
 /**
  * App 主題。
  *
- * 刻意不啟用 dynamic color：使用者指定的是這組柔和的向日葵色票，
+ * 刻意不啟用 dynamic color：使用者指定的是這組柔和的太陽花色票，
  * 若跟隨桌布取色就失去意義了。
  */
 @Composable
-fun _4SunflowerTheme(
+fun FourSunflowerTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     content: @Composable () -> Unit,
 ) {

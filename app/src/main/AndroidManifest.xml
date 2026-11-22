@@ -14,13 +14,92 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:label="@string/app_name"
+            android:launchMode="singleTop"
             android:theme="@style/Theme._4Sunflower"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!--
+              以「開啟方式 / 更多選項」開啟 .md 與 .mdx。
+              第一組依 MIME type 比對：現代檔案管理員會把 .md 標成 text/markdown。
+            -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <data
+                    android:mimeType="text/markdown"
+                    android:scheme="content" />
+                <data
+                    android:mimeType="text/x-markdown"
+                    android:scheme="content" />
+                <data
+                    android:mimeType="text/markdown"
+                    android:scheme="file" />
+                <data
+                    android:mimeType="text/x-markdown"
+                    android:scheme="file" />
+            </intent-filter>
+
+            <!--
+              第二組依副檔名比對：有些檔案管理員只會回報 text/plain 或
+              application/octet-stream，此時只能靠路徑結尾的 .md / .mdx 判斷。
+            -->
+            <intent-filter tools:ignore="AppLinkUrlError,IntentFilterUniqueDataAttributes">
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <data
+                    android:mimeType="text/plain"
+                    android:pathPattern=".*\\.md"
+                    android:scheme="content" />
+                <data
+                    android:mimeType="text/plain"
+                    android:pathPattern=".*\\.mdx"
+                    android:scheme="content" />
+                <data
+                    android:mimeType="application/octet-stream"
+                    android:pathPattern=".*\\.md"
+                    android:scheme="content" />
+                <data
+                    android:mimeType="application/octet-stream"
+                    android:pathPattern=".*\\.mdx"
+                    android:scheme="content" />
+                <data
+                    android:mimeType="text/plain"
+                    android:pathPattern=".*\\.md"
+                    android:scheme="file" />
+                <data
+                    android:mimeType="text/plain"
+                    android:pathPattern=".*\\.mdx"
+                    android:scheme="file" />
+                <data
+                    android:mimeType="application/octet-stream"
+                    android:pathPattern=".*\\.md"
+                    android:scheme="file" />
+                <data
+                    android:mimeType="application/octet-stream"
+                    android:pathPattern=".*\\.mdx"
+                    android:scheme="file" />
+            </intent-filter>
+
+            <!--
+              分享 .md / .mdx 檔案時的分享面板。
+              text/plain 是必要的：多數 App 分享檔案時都用這個廣泛的型別，
+              沒有它就不會出現在分享面板上。
+            -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data android:mimeType="text/markdown" />
+                <data android:mimeType="text/x-markdown" />
+                <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
     </application>

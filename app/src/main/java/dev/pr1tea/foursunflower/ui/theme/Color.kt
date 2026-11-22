@@ -3,7 +3,7 @@ package dev.pr1tea.foursunflower.ui.theme
 import androidx.compose.ui.graphics.Color
 
 /**
- * 4Sunflower 的色票：以向日葵的暖色為基調，全部經過降低飽和度處理，
+ * 4Sunflower 的色票：以太陽花的暖色為基調，全部經過降低飽和度處理，
  * 讓長時間閱讀時不刺眼。
  *
  * 命名沿用 Material 3 的角色名稱（primary / surface / outline ...），

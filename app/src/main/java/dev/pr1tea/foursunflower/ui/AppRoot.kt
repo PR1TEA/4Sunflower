@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import dev.pr1tea.foursunflower.data.IncomingDocument
 import dev.pr1tea.foursunflower.data.LibraryDocument
 import dev.pr1tea.foursunflower.ui.library.LibraryScreen
 import dev.pr1tea.foursunflower.ui.reader.ReaderScreen
@@ -22,6 +23,8 @@ import dev.pr1tea.foursunflower.ui.theme.ThemeMode
 fun AppRoot(
     documents: List<LibraryDocument>,
     themeMode: ThemeMode,
+    incomingDocument: IncomingDocument?,
+    onIncomingDocumentClosed: () -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
 ) {
     var openedDocumentId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -30,6 +33,16 @@ fun AppRoot(
     val openedDocument = openedDocumentId?.let { id -> documents.firstOrNull { it.id == id } }
 
     when {
+        // 由外部開啟或分享進來的文件優先顯示
+        incomingDocument != null -> {
+            BackHandler { onIncomingDocumentClosed() }
+            ReaderScreen(
+                title = incomingDocument.title,
+                blocks = incomingDocument.blocks,
+                onBack = onIncomingDocumentClosed,
+            )
+        }
+
         settingsVisible -> {
             BackHandler { settingsVisible = false }
             SettingsScreen(

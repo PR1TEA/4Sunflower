@@ -1,6 +1,7 @@
 package dev.pr1tea.foursunflower.data
 
 import android.content.Context
+import androidx.core.content.edit
 import dev.pr1tea.foursunflower.ui.theme.ThemeMode
 
 /**
@@ -17,7 +18,7 @@ class AppPreferences(context: Context) {
     }
 
     fun setThemeMode(mode: ThemeMode) {
-        preferences.edit().putString(KEY_THEME_MODE, mode.name).apply()
+        preferences.edit { putString(KEY_THEME_MODE, mode.name) }
     }
 
     private companion object {
