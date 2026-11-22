@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 简体中文 -->
+<resources>
+    <string name="app_name">4Sunflower</string>
+
+    <!-- 通用操作 -->
+    <string name="action_back">返回</string>
+
+    <!-- 底部导航 -->
+    <string name="nav_library">书库</string>
+    <string name="nav_tags">标签</string>
+    <string name="nav_categories">分类</string>
+    <string name="nav_settings">设置</string>
+
+    <!-- 首页 -->
+    <string name="home_subtitle">你的个人阅读库</string>
+    <string name="search_hint">搜索文章、标签……</string>
+    <string name="search_clear">清除搜索</string>
+    <string name="action_import">导入文件</string>
+    <string name="my_documents">我的文件</string>
+    <string name="document_count">共 %1$d 篇</string>
+    <string name="filter_all">全部</string>
+    <string name="filter_recent">最近阅读</string>
+    <string name="filter_uncategorized">未分类</string>
+    <string name="section_recent">最近阅读</string>
+    <string name="section_all">全部文件</string>
+    <string name="uncategorized">未分类</string>
+    <string name="seed_document_file_name">4Sunflower 技术栈.md</string>
+    <string name="empty_library_title">书库还是空的</string>
+    <string name="empty_library_message">点右上角的加号导入 Markdown 文件</string>
+    <string name="empty_search_title">找不到符合条件的文件</string>
+    <string name="empty_search_message">换个关键词试试看</string>
+    <string name="empty_filter_title">这里还没有文件</string>
+    <string name="empty_filter_message">导入新文件或切换其他筛选条件</string>
+
+    <!-- 导入结果 -->
+    <string name="import_rejected_type">仅支持 .md、.markdown、.mdx 文件</string>
+    <string name="import_rejected_too_large">文件超过 10 MB</string>
+    <string name="import_rejected_empty">文件是空的</string>
+    <string name="import_rejected_unreadable">无法读取这个文件</string>
+    <string name="import_rejected_storage">保存文件失败</string>
+    <string name="import_duplicate">这份文件已经在书库中了</string>
+    <string name="import_rejected_text_only">请分享文件，而不是纯文本</string>
+
+    <!-- 阅读 -->
+    <string name="reader_loading">加载中……</string>
+    <string name="reader_error">无法打开这份文件</string>
+    <string name="untitled_document">未命名文件</string>
+
+    <!-- 设置 -->
+    <string name="settings_title">设置</string>
+    <string name="settings_appearance">外观</string>
+    <string name="settings_appearance_hint">选择 App 的显示方式</string>
+    <string name="settings_theme_system">跟随系统</string>
+    <string name="settings_theme_light">浅色</string>
+    <string name="settings_theme_dark">深色</string>
+    <string name="settings_reading">阅读</string>
+    <string name="settings_font_size">字号</string>
+    <string name="settings_font_size_small">小</string>
+    <string name="settings_font_size_normal">标准</string>
+    <string name="settings_font_size_large">大</string>
+    <string name="settings_font_size_xlarge">特大</string>
+    <string name="settings_line_spacing">行距</string>
+    <string name="settings_line_spacing_compact">紧凑</string>
+    <string name="settings_line_spacing_normal">标准</string>
+    <string name="settings_line_spacing_relaxed">宽松</string>
+
+    <!-- 语言 -->
+    <string name="settings_language">语言</string>
+    <string name="settings_language_hint">选择 App 的显示语言</string>
+    <string name="language_system">跟随系统</string>
+
+    <!-- 分类 -->
+    <string name="category_title">分类</string>
+    <string name="category_empty_message">还没有分类，点右上角的加号新建</string>
+    <string name="category_add">新建分类</string>
+    <string name="category_edit_title">编辑分类</string>
+    <string name="category_new_title">新建分类</string>
+    <string name="category_name_label">分类名称</string>
+    <string name="category_name_hint">例如：技术笔记</string>
+    <string name="category_color_label">颜色</string>
+    <string name="category_delete_title">删除分类？</string>
+    <string name="category_delete_message">此分类下的 %1$d 篇文章会回到「未分类」，文章本身不会被删除。</string>
+    <string name="category_name_blank">名称不能为空</string>
+    <string name="category_name_duplicate">已存在同名分类</string>
+    <string name="category_documents_empty_title">这个分类里还没有文件</string>
+    <string name="category_documents_empty_message">在书库长按文件即可指派分类</string>
+    <string name="document_count_short">%1$d 篇</string>
+    <string name="action_save">保存</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_delete">删除</string>
+    <string name="action_edit">编辑</string>
+    <string name="action_more">更多选项</string>
+
+    <!-- 标签 -->
+    <string name="tag_title">标签</string>
+    <string name="tag_add">新建标签</string>
+    <string name="tag_new_title">新建标签</string>
+    <string name="tag_edit_title">编辑标签</string>
+    <string name="tag_name_label">标签名称</string>
+    <string name="tag_name_hint">例如：Kotlin</string>
+    <string name="tag_delete_title">删除标签？</string>
+    <string name="tag_delete_message">这个标签会从 %1$d 篇文章中移除，文章本身不会被删除。</string>
+    <string name="tag_name_blank">名称不能为空</string>
+    <string name="tag_name_duplicate">已存在同名标签</string>
+    <string name="tag_empty_message">还没有标签，点右上角的加号新建</string>
+    <string name="tag_documents_empty_title">这个标签下还没有文件</string>
+    <string name="tag_documents_empty_message">在书库长按文件即可添加标签</string>
+    <string name="filter_all_tags">全部标签</string>
+
+    <!-- 文件设置面板 -->
+    <string name="document_actions_title">文件设置</string>
+    <string name="document_actions_category">分类</string>
+    <string name="document_actions_tags">标签</string>
+    <string name="document_actions_no_tags">还没有创建标签，请先到「标签」页新建</string>
+
+    <!-- 相对时间 -->
+    <string name="time_just_now">刚刚</string>
+    <string name="time_minutes_ago">%1$d 分钟前</string>
+    <string name="time_hours_ago">%1$d 小时前</string>
+    <string name="time_days_ago">%1$d 天前</string>
+
+    <!-- 删除文件 -->
+    <string name="document_delete">删除文件</string>
+    <string name="document_delete_title">删除文件？</string>
+    <string name="document_delete_message">书库中的这份副本会被删除，你原本的文件不受影响。</string>
+
+    <!-- 排序与目录 -->
+    <string name="sort_label">排序方式</string>
+    <string name="sort_recent">最近阅读</string>
+    <string name="sort_imported">最近导入</string>
+    <string name="sort_title">标题</string>
+    <string name="reader_toc">目录</string>
+</resources>

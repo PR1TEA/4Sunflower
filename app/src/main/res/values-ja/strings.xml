@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 日本語 -->
+<resources>
+    <string name="app_name">4Sunflower</string>
+
+    <!-- 共通 -->
+    <string name="action_back">戻る</string>
+
+    <!-- ボトムナビゲーション -->
+    <string name="nav_library">ライブラリ</string>
+    <string name="nav_tags">タグ</string>
+    <string name="nav_categories">カテゴリ</string>
+    <string name="nav_settings">設定</string>
+
+    <!-- ホーム -->
+    <string name="home_subtitle">あなたの読書ライブラリ</string>
+    <string name="search_hint">記事やタグを検索…</string>
+    <string name="search_clear">検索をクリア</string>
+    <string name="action_import">ドキュメントを読み込む</string>
+    <string name="my_documents">マイドキュメント</string>
+    <string name="document_count">%1$d 件</string>
+    <string name="filter_all">すべて</string>
+    <string name="filter_recent">最近読んだ</string>
+    <string name="filter_uncategorized">未分類</string>
+    <string name="section_recent">最近読んだ</string>
+    <string name="section_all">すべてのドキュメント</string>
+    <string name="uncategorized">未分類</string>
+    <string name="seed_document_file_name">4Sunflower 技術スタック.md</string>
+    <string name="empty_library_title">ライブラリは空です</string>
+    <string name="empty_library_message">右上の + から Markdown ファイルを読み込めます</string>
+    <string name="empty_search_title">一致するドキュメントがありません</string>
+    <string name="empty_search_message">別のキーワードをお試しください</string>
+    <string name="empty_filter_title">ここにはまだドキュメントがありません</string>
+    <string name="empty_filter_message">新しいドキュメントを読み込むか、絞り込み条件を変更してください</string>
+
+    <!-- 読み込み結果 -->
+    <string name="import_rejected_type">.md、.markdown、.mdx ファイルのみ対応しています</string>
+    <string name="import_rejected_too_large">ファイルが 10 MB を超えています</string>
+    <string name="import_rejected_empty">ファイルが空です</string>
+    <string name="import_rejected_unreadable">ファイルを読み込めません</string>
+    <string name="import_rejected_storage">ファイルの保存に失敗しました</string>
+    <string name="import_duplicate">このドキュメントはすでにライブラリにあります</string>
+    <string name="import_rejected_text_only">ファイルを共有してください（テキストは不可）</string>
+
+    <!-- リーダー -->
+    <string name="reader_loading">読み込み中…</string>
+    <string name="reader_error">このドキュメントを開けません</string>
+    <string name="untitled_document">無題のドキュメント</string>
+
+    <!-- 設定 -->
+    <string name="settings_title">設定</string>
+    <string name="settings_appearance">外観</string>
+    <string name="settings_appearance_hint">アプリの表示方法を選択</string>
+    <string name="settings_theme_system">システムに合わせる</string>
+    <string name="settings_theme_light">ライト</string>
+    <string name="settings_theme_dark">ダーク</string>
+    <string name="settings_reading">読書</string>
+    <string name="settings_font_size">文字サイズ</string>
+    <string name="settings_font_size_small">小</string>
+    <string name="settings_font_size_normal">標準</string>
+    <string name="settings_font_size_large">大</string>
+    <string name="settings_font_size_xlarge">特大</string>
+    <string name="settings_line_spacing">行間</string>
+    <string name="settings_line_spacing_compact">詰める</string>
+    <string name="settings_line_spacing_normal">標準</string>
+    <string name="settings_line_spacing_relaxed">広め</string>
+
+    <!-- 言語 -->
+    <string name="settings_language">言語</string>
+    <string name="settings_language_hint">アプリの表示言語を選択</string>
+    <string name="language_system">システムに合わせる</string>
+
+    <!-- カテゴリ -->
+    <string name="category_title">カテゴリ</string>
+    <string name="category_empty_message">カテゴリはまだありません。右上の + から作成できます</string>
+    <string name="category_add">カテゴリを追加</string>
+    <string name="category_edit_title">カテゴリを編集</string>
+    <string name="category_new_title">新しいカテゴリ</string>
+    <string name="category_name_label">カテゴリ名</string>
+    <string name="category_name_hint">例：技術メモ</string>
+    <string name="category_color_label">色</string>
+    <string name="category_delete_title">カテゴリを削除しますか？</string>
+    <string name="category_delete_message">このカテゴリの %1$d 件のドキュメントは「未分類」に移動します。ドキュメント自体は削除されません。</string>
+    <string name="category_name_blank">名前を入力してください</string>
+    <string name="category_name_duplicate">同じ名前のカテゴリがすでにあります</string>
+    <string name="category_documents_empty_title">このカテゴリにはまだドキュメントがありません</string>
+    <string name="category_documents_empty_message">ライブラリでドキュメントを長押しするとカテゴリを設定できます</string>
+    <string name="document_count_short">%1$d 件</string>
+    <string name="action_save">保存</string>
+    <string name="action_cancel">キャンセル</string>
+    <string name="action_delete">削除</string>
+    <string name="action_edit">編集</string>
+    <string name="action_more">その他のオプション</string>
+
+    <!-- タグ -->
+    <string name="tag_title">タグ</string>
+    <string name="tag_add">タグを追加</string>
+    <string name="tag_new_title">新しいタグ</string>
+    <string name="tag_edit_title">タグを編集</string>
+    <string name="tag_name_label">タグ名</string>
+    <string name="tag_name_hint">例：Kotlin</string>
+    <string name="tag_delete_title">タグを削除しますか？</string>
+    <string name="tag_delete_message">このタグは %1$d 件のドキュメントから外れます。ドキュメント自体は削除されません。</string>
+    <string name="tag_name_blank">名前を入力してください</string>
+    <string name="tag_name_duplicate">同じ名前のタグがすでにあります</string>
+    <string name="tag_empty_message">タグはまだありません。右上の + から作成できます</string>
+    <string name="tag_documents_empty_title">このタグのドキュメントはまだありません</string>
+    <string name="tag_documents_empty_message">ライブラリでドキュメントを長押しするとタグを付けられます</string>
+    <string name="filter_all_tags">すべてのタグ</string>
+
+    <!-- ドキュメント設定シート -->
+    <string name="document_actions_title">ドキュメント設定</string>
+    <string name="document_actions_category">カテゴリ</string>
+    <string name="document_actions_tags">タグ</string>
+    <string name="document_actions_no_tags">タグがありません。先に「タグ」ページで作成してください。</string>
+
+    <!-- 相対時刻 -->
+    <string name="time_just_now">たった今</string>
+    <string name="time_minutes_ago">%1$d 分前</string>
+    <string name="time_hours_ago">%1$d 時間前</string>
+    <string name="time_days_ago">%1$d 日前</string>
+
+    <!-- ドキュメントの削除 -->
+    <string name="document_delete">ドキュメントを削除</string>
+    <string name="document_delete_title">ドキュメントを削除しますか？</string>
+    <string name="document_delete_message">ライブラリ内のコピーが削除されます。元のファイルは影響を受けません。</string>
+
+    <!-- 並び順と目次 -->
+    <string name="sort_label">並び順</string>
+    <string name="sort_recent">最近読んだ順</string>
+    <string name="sort_imported">最近追加した順</string>
+    <string name="sort_title">タイトル</string>
+    <string name="reader_toc">目次</string>
+</resources>

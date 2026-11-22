@@ -34,6 +34,7 @@ import dev.pr1tea.foursunflower.data.files.ContentUriImporter
 import dev.pr1tea.foursunflower.data.repository.CategoryRepository
 import dev.pr1tea.foursunflower.data.repository.DocumentRepository
 import dev.pr1tea.foursunflower.data.repository.TagRepository
+import dev.pr1tea.foursunflower.domain.model.AppLanguage
 import dev.pr1tea.foursunflower.domain.model.ImportResult
 import dev.pr1tea.foursunflower.domain.model.ReaderFontSize
 import dev.pr1tea.foursunflower.domain.model.ReaderLineSpacing
@@ -80,6 +81,8 @@ fun AppRoot(
     onLineSpacingChange: (ReaderLineSpacing) -> Unit,
     initialProgressOf: (Long) -> Int,
     onProgressChange: (Long, Int) -> Unit,
+    appLanguage: AppLanguage,
+    onAppLanguageChange: (AppLanguage) -> Unit,
 ) {
     var openedDocumentId by rememberSaveable { mutableStateOf<Long?>(null) }
     var selectedTab by rememberSaveable { mutableStateOf(HomeTab.Library) }
@@ -235,6 +238,8 @@ fun AppRoot(
                             onFontSizeChange = onFontSizeChange,
                             lineSpacing = lineSpacing,
                             onLineSpacingChange = onLineSpacingChange,
+                            appLanguage = appLanguage,
+                            onAppLanguageChange = onAppLanguageChange,
                         )
                     }
                 }

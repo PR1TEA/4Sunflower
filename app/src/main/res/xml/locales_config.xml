@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+    讓 Android 13+ 的系統設定可以為本 App 指定語言
+    （設定 → 應用程式 → 4Sunflower → 語言）。
+-->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="en" />
+    <locale android:name="zh-Hans" />
+    <locale android:name="zh-Hant" />
+    <locale android:name="ja" />
+</locale-config>

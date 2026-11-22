@@ -5,6 +5,7 @@ package dev.pr1tea.foursunflower.data
 
 import android.content.Context
 import androidx.core.content.edit
+import dev.pr1tea.foursunflower.domain.model.AppLanguage
 import dev.pr1tea.foursunflower.domain.model.ReaderFontSize
 import dev.pr1tea.foursunflower.domain.model.ReaderLineSpacing
 import dev.pr1tea.foursunflower.ui.theme.ThemeMode
@@ -24,6 +25,13 @@ class AppPreferences(context: Context) {
 
     fun setThemeMode(mode: ThemeMode) {
         preferences.edit { putString(KEY_THEME_MODE, mode.name) }
+    }
+
+    fun language(): AppLanguage =
+        AppLanguage.fromKey(preferences.getString(KEY_LANGUAGE, null))
+
+    fun setLanguage(language: AppLanguage) {
+        preferences.edit { putString(KEY_LANGUAGE, language.name) }
     }
 
     fun fontSize(): ReaderFontSize {
@@ -57,6 +65,7 @@ class AppPreferences(context: Context) {
     private companion object {
         const val FILE_NAME = "foursunflower.preferences"
         const val KEY_THEME_MODE = "theme_mode"
+        const val KEY_LANGUAGE = "app_language"
         const val KEY_FONT_SIZE = "reader_font_size"
         const val KEY_LINE_SPACING = "reader_line_spacing"
         const val KEY_PROGRESS_PREFIX = "reader_progress_"

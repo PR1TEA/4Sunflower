@@ -3,6 +3,7 @@
 
 package dev.pr1tea.foursunflower.ui.settings
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,35 +11,45 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.pr1tea.foursunflower.R
+import dev.pr1tea.foursunflower.domain.model.AppLanguage
 import dev.pr1tea.foursunflower.domain.model.ReaderFontSize
 import dev.pr1tea.foursunflower.domain.model.ReaderLineSpacing
 import dev.pr1tea.foursunflower.ui.theme.ThemeMode
 
 /**
- * 設定畫面。
+ * 設定畫面：外觀、語言、閱讀。
  *
- * 目前只實作「外觀」一節；「閱讀」一節保留版面，等字級與行距的實作完成後填入。
+ * 作為底部導覽的一頁使用時不顯示返回鍵（[onBack] 為 null）。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -51,7 +62,11 @@ fun SettingsScreen(
     onFontSizeChange: (ReaderFontSize) -> Unit = {},
     lineSpacing: ReaderLineSpacing = ReaderLineSpacing.Normal,
     onLineSpacingChange: (ReaderLineSpacing) -> Unit = {},
+    appLanguage: AppLanguage = AppLanguage.System,
+    onAppLanguageChange: (AppLanguage) -> Unit = {},
 ) {
+    var languageDialogVisible by remember { mutableStateOf(false) }
+
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
@@ -59,7 +74,6 @@ fun SettingsScreen(
             TopAppBar(
                 title = { Text(text = stringResource(R.string.settings_title)) },
                 navigationIcon = {
-                    // 作為底部導覽的一頁時不需要返回鍵
                     if (onBack != null) {
                         IconButton(onClick = onBack) {
                             Icon(
@@ -106,7 +120,42 @@ fun SettingsScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(28.dp))
+
+            SectionLabel(text = stringResource(R.string.settings_language))
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = stringResource(R.string.settings_language_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Surface(
+                onClick = { languageDialogVisible = true },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = appLanguage.displayName(),
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Icon(
+                        painter = painterResource(R.drawable.ic_chevron_down),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(28.dp))
 
             SectionLabel(text = stringResource(R.string.settings_reading))
             Spacer(modifier = Modifier.height(8.dp))
@@ -154,6 +203,42 @@ fun SettingsScreen(
             }
         }
     }
+
+    if (languageDialogVisible) {
+        AlertDialog(
+            onDismissRequest = { languageDialogVisible = false },
+            title = { Text(text = stringResource(R.string.settings_language)) },
+            text = {
+                Column {
+                    AppLanguage.entries.forEach { option ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    languageDialogVisible = false
+                                    onAppLanguageChange(option)
+                                }
+                                .padding(vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = option == appLanguage, onClick = null)
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Text(
+                                text = option.displayName(),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { languageDialogVisible = false }) {
+                    Text(text = stringResource(R.string.action_cancel))
+                }
+            },
+        )
+    }
 }
 
 @Composable
@@ -163,6 +248,15 @@ private fun SectionLabel(text: String) {
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.primary,
     )
+}
+
+@Composable
+private fun AppLanguage.displayName(): String = when (this) {
+    AppLanguage.System -> stringResource(R.string.language_system)
+    AppLanguage.English -> stringResource(R.string.language_english)
+    AppLanguage.Japanese -> stringResource(R.string.language_japanese)
+    AppLanguage.SimplifiedChinese -> stringResource(R.string.language_simplified_chinese)
+    AppLanguage.TraditionalChinese -> stringResource(R.string.language_traditional_chinese)
 }
 
 private fun ThemeMode.labelResource(): Int = when (this) {

@@ -3,6 +3,7 @@
 
 package dev.pr1tea.foursunflower
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
@@ -17,9 +18,11 @@ import androidx.lifecycle.lifecycleScope
 import dev.pr1tea.foursunflower.data.AppGraph
 import dev.pr1tea.foursunflower.data.AppPreferences
 import dev.pr1tea.foursunflower.data.files.IntentUris
+import dev.pr1tea.foursunflower.domain.model.AppLanguage
 import dev.pr1tea.foursunflower.domain.model.ImportResult
 import dev.pr1tea.foursunflower.domain.model.RejectReason
 import dev.pr1tea.foursunflower.ui.AppRoot
+import dev.pr1tea.foursunflower.ui.common.withAppLanguage
 import dev.pr1tea.foursunflower.ui.theme.FourSunflowerTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -31,6 +34,16 @@ class MainActivity : ComponentActivity() {
 
     /** 由外部開啟並匯入後，要直接顯示的文件。 */
     private var incomingDocumentId by mutableStateOf<Long?>(null)
+
+    /**
+     * 套用 App 內選擇的語言。選「跟隨系統」時不改寫 Context，
+     * 讓系統（含 Android 13+ 的個別 App 語言設定）決定。
+     */
+    override fun attachBaseContext(newBase: Context) {
+        val language = runCatching { AppPreferences(newBase).language() }
+            .getOrDefault(AppLanguage.System)
+        super.attachBaseContext(newBase.withAppLanguage(language))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -81,6 +94,12 @@ class MainActivity : ComponentActivity() {
                     initialProgressOf = { documentId -> preferences.readingProgress(documentId) },
                     onProgressChange = { documentId, index ->
                         preferences.setReadingProgress(documentId, index)
+                    },
+                    appLanguage = preferences.language(),
+                    onAppLanguageChange = { language ->
+                        preferences.setLanguage(language)
+                        // 重新建立 Activity，讓 attachBaseContext 套用新的 locale
+                        recreate()
                     },
                 )
             }

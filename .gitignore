@@ -13,3 +13,6 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# 設計稿暫不進版控（打包圖示時再決定）
+/design/

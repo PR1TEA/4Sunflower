@@ -1,129 +1,141 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Default (English) strings. This file is the fallback for any locale
+    without its own translation, so every key must exist here.
+-->
 <resources>
     <string name="app_name">4Sunflower</string>
 
-    <!-- 通用動作 -->
-    <string name="action_back">返回</string>
+    <!-- Common actions -->
+    <string name="action_back">Back</string>
 
-    <!-- 底部導覽 -->
-    <string name="nav_library">書庫</string>
-    <string name="nav_tags">標籤</string>
-    <string name="nav_categories">分類</string>
-    <string name="nav_settings">設定</string>
+    <!-- Bottom navigation -->
+    <string name="nav_library">Library</string>
+    <string name="nav_tags">Tags</string>
+    <string name="nav_categories">Categories</string>
+    <string name="nav_settings">Settings</string>
 
-    <!-- 首頁 -->
-    <string name="home_subtitle">你的個人閱讀庫</string>
-    <string name="search_hint">搜尋文章、標籤……</string>
-    <string name="search_clear">清除搜尋</string>
-    <string name="action_import">匯入文件</string>
-    <string name="my_documents">我的文件</string>
-    <string name="document_count">共 %1$d 篇</string>
-    <string name="filter_all">全部</string>
-    <string name="filter_recent">最近閱讀</string>
-    <string name="filter_uncategorized">未分類</string>
-    <string name="section_recent">最近閱讀</string>
-    <string name="section_all">全部文件</string>
-    <string name="uncategorized">未分類</string>
-    <string name="seed_document_file_name">4Sunflower 技術棧.md</string>
-    <string name="empty_library_title">書庫還是空的</string>
-    <string name="empty_library_message">點右上角的加號匯入 Markdown 檔案</string>
-    <string name="empty_search_title">找不到符合的文件</string>
-    <string name="empty_search_message">換個關鍵字試試看</string>
-    <string name="empty_filter_title">這個分類還沒有文件</string>
-    <string name="empty_filter_message">匯入新文件或切換其他篩選條件</string>
+    <!-- Home -->
+    <string name="home_subtitle">Your personal reading library</string>
+    <string name="search_hint">Search documents and tags…</string>
+    <string name="search_clear">Clear search</string>
+    <string name="action_import">Import document</string>
+    <string name="my_documents">My documents</string>
+    <string name="document_count">%1$d documents</string>
+    <string name="filter_all">All</string>
+    <string name="filter_recent">Recently read</string>
+    <string name="filter_uncategorized">Uncategorized</string>
+    <string name="section_recent">Recently read</string>
+    <string name="section_all">All documents</string>
+    <string name="uncategorized">Uncategorized</string>
+    <string name="seed_document_file_name">4Sunflower Tech Stack.md</string>
+    <string name="empty_library_title">Your library is empty</string>
+    <string name="empty_library_message">Tap the + button to import a Markdown file</string>
+    <string name="empty_search_title">No matching documents</string>
+    <string name="empty_search_message">Try another keyword</string>
+    <string name="empty_filter_title">No documents here yet</string>
+    <string name="empty_filter_message">Import a document or change the filter</string>
 
-    <!-- 匯入結果 -->
-    <string name="import_rejected_type">只支援 .md、.markdown、.mdx 檔案</string>
-    <string name="import_rejected_too_large">檔案超過 10 MB</string>
-    <string name="import_rejected_empty">檔案是空的</string>
-    <string name="import_rejected_unreadable">無法讀取這個檔案</string>
-    <string name="import_rejected_storage">儲存檔案失敗</string>
-    <string name="import_duplicate">這份文件已經在書庫中</string>
-    <string name="import_rejected_text_only">請分享檔案，而不是純文字</string>
+    <!-- Import results -->
+    <string name="import_rejected_type">Only .md, .markdown and .mdx files are supported</string>
+    <string name="import_rejected_too_large">The file is larger than 10 MB</string>
+    <string name="import_rejected_empty">The file is empty</string>
+    <string name="import_rejected_unreadable">This file could not be read</string>
+    <string name="import_rejected_storage">Failed to save the file</string>
+    <string name="import_duplicate">This document is already in your library</string>
+    <string name="import_rejected_text_only">Please share a file, not plain text</string>
 
-    <!-- 閱讀 -->
-    <string name="reader_loading">載入中……</string>
-    <string name="reader_error">無法開啟這份文件</string>
-    <string name="untitled_document">未命名文件</string>
+    <!-- Reader -->
+    <string name="reader_loading">Loading…</string>
+    <string name="reader_error">This document could not be opened</string>
+    <string name="untitled_document">Untitled document</string>
 
-    <!-- 設定 -->
-    <string name="settings_title">設定</string>
-    <string name="settings_appearance">外觀</string>
-    <string name="settings_appearance_hint">選擇 App 的顯示方式</string>
-    <string name="settings_theme_system">跟隨系統</string>
-    <string name="settings_theme_light">淺色</string>
-    <string name="settings_theme_dark">深色</string>
-    <string name="settings_reading">閱讀</string>
-    <string name="settings_font_size">字級</string>
-    <string name="settings_font_size_small">小</string>
-    <string name="settings_font_size_normal">標準</string>
-    <string name="settings_font_size_large">大</string>
-    <string name="settings_font_size_xlarge">特大</string>
-    <string name="settings_line_spacing">行距</string>
-    <string name="settings_line_spacing_compact">緊湊</string>
-    <string name="settings_line_spacing_normal">標準</string>
-    <string name="settings_line_spacing_relaxed">寬鬆</string>
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_appearance_hint">Choose how the app looks</string>
+    <string name="settings_theme_system">Follow system</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_reading">Reading</string>
+    <string name="settings_font_size">Font size</string>
+    <string name="settings_font_size_small">Small</string>
+    <string name="settings_font_size_normal">Standard</string>
+    <string name="settings_font_size_large">Large</string>
+    <string name="settings_font_size_xlarge">Extra large</string>
+    <string name="settings_line_spacing">Line spacing</string>
+    <string name="settings_line_spacing_compact">Compact</string>
+    <string name="settings_line_spacing_normal">Standard</string>
+    <string name="settings_line_spacing_relaxed">Relaxed</string>
 
-    <!-- 分類 -->
-    <string name="category_title">分類</string>
-    <string name="category_empty_message">還沒有分類，點右上角的加號新增</string>
-    <string name="category_add">新增分類</string>
-    <string name="category_edit_title">編輯分類</string>
-    <string name="category_new_title">新增分類</string>
-    <string name="category_name_label">分類名稱</string>
-    <string name="category_name_hint">例如：技術筆記</string>
-    <string name="category_color_label">顏色</string>
-    <string name="category_delete_title">刪除分類？</string>
-    <string name="category_delete_message">此分類下的 %1$d 篇文章會回到「未分類」，文章本身不會被刪除。</string>
-    <string name="category_name_blank">名稱不能空白</string>
-    <string name="category_name_duplicate">已經有同名分類</string>
-    <string name="category_documents_empty_title">這個分類還沒有文件</string>
-    <string name="category_documents_empty_message">在書庫長按文件即可指派分類</string>
-    <string name="document_count_short">%1$d 篇</string>
-    <string name="action_save">儲存</string>
-    <string name="action_cancel">取消</string>
-    <string name="action_delete">刪除</string>
-    <string name="action_edit">編輯</string>
-    <string name="action_more">更多選項</string>
+    <!-- Language -->
+    <string name="settings_language">Language</string>
+    <string name="settings_language_hint">Choose the app language</string>
+    <string name="language_system">Follow system</string>
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_japanese" translatable="false">日本語</string>
+    <string name="language_simplified_chinese" translatable="false">简体中文</string>
+    <string name="language_traditional_chinese" translatable="false">繁體中文</string>
 
-    <!-- 標籤 -->
-    <string name="tag_title">標籤</string>
-    <string name="tag_add">新增標籤</string>
-    <string name="tag_new_title">新增標籤</string>
-    <string name="tag_edit_title">編輯標籤</string>
-    <string name="tag_name_label">標籤名稱</string>
-    <string name="tag_name_hint">例如：Kotlin</string>
-    <string name="tag_delete_title">刪除標籤？</string>
-    <string name="tag_delete_message">這個標籤會從 %1$d 篇文章移除，文章本身不會被刪除。</string>
-    <string name="tag_name_blank">名稱不能空白</string>
-    <string name="tag_name_duplicate">已經有同名標籤</string>
-    <string name="tag_empty_message">還沒有標籤，點右上角的加號新增</string>
-    <string name="tag_documents_empty_title">這個標籤還沒有文件</string>
-    <string name="tag_documents_empty_message">長按書庫中的文件即可加上標籤</string>
-    <string name="filter_all_tags">全部標籤</string>
+    <!-- Categories -->
+    <string name="category_title">Categories</string>
+    <string name="category_empty_message">No categories yet. Tap + to create one</string>
+    <string name="category_add">Add category</string>
+    <string name="category_edit_title">Edit category</string>
+    <string name="category_new_title">New category</string>
+    <string name="category_name_label">Category name</string>
+    <string name="category_name_hint">e.g. Tech notes</string>
+    <string name="category_color_label">Color</string>
+    <string name="category_delete_title">Delete category?</string>
+    <string name="category_delete_message">%1$d document(s) in this category will move to Uncategorized. The documents themselves are not deleted.</string>
+    <string name="category_name_blank">Name cannot be empty</string>
+    <string name="category_name_duplicate">A category with this name already exists</string>
+    <string name="category_documents_empty_title">No documents in this category yet</string>
+    <string name="category_documents_empty_message">Long-press a document in your library to assign a category</string>
+    <string name="document_count_short">%1$d</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_more">More options</string>
 
-    <!-- 文件設定面板 -->
-    <string name="document_actions_title">文件設定</string>
-    <string name="document_actions_category">分類</string>
-    <string name="document_actions_tags">標籤</string>
-    <string name="document_actions_no_tags">還沒有建立標籤，請先到「標籤」頁新增</string>
+    <!-- Tags -->
+    <string name="tag_title">Tags</string>
+    <string name="tag_add">Add tag</string>
+    <string name="tag_new_title">New tag</string>
+    <string name="tag_edit_title">Edit tag</string>
+    <string name="tag_name_label">Tag name</string>
+    <string name="tag_name_hint">e.g. Kotlin</string>
+    <string name="tag_delete_title">Delete tag?</string>
+    <string name="tag_delete_message">This tag will be removed from %1$d document(s). The documents themselves are not deleted.</string>
+    <string name="tag_name_blank">Name cannot be empty</string>
+    <string name="tag_name_duplicate">A tag with this name already exists</string>
+    <string name="tag_empty_message">No tags yet. Tap + to create one</string>
+    <string name="tag_documents_empty_title">No documents with this tag yet</string>
+    <string name="tag_documents_empty_message">Long-press a document in your library to add tags</string>
+    <string name="filter_all_tags">All tags</string>
 
-    <!-- 相對時間 -->
-    <string name="time_just_now">剛剛</string>
-    <string name="time_minutes_ago">%1$d 分鐘前</string>
-    <string name="time_hours_ago">%1$d 小時前</string>
-    <string name="time_days_ago">%1$d 天前</string>
+    <!-- Document actions sheet -->
+    <string name="document_actions_title">Document settings</string>
+    <string name="document_actions_category">Category</string>
+    <string name="document_actions_tags">Tags</string>
+    <string name="document_actions_no_tags">No tags yet. Create some on the Tags page first.</string>
 
-    <!-- 刪除文件 -->
-    <string name="document_delete">刪除文件</string>
-    <string name="document_delete_title">刪除文件？</string>
-    <string name="document_delete_message">書庫中的這份副本會被刪除，你原本的檔案不受影響。</string>
+    <!-- Relative time -->
+    <string name="time_just_now">Just now</string>
+    <string name="time_minutes_ago">%1$d min ago</string>
+    <string name="time_hours_ago">%1$d h ago</string>
+    <string name="time_days_ago">%1$d d ago</string>
 
-    <!-- 排序與目錄 -->
-    <string name="sort_label">排序方式</string>
-    <string name="sort_recent">最近閱讀</string>
-    <string name="sort_imported">最近匯入</string>
-    <string name="sort_title">標題</string>
-    <string name="reader_toc">目錄</string>
+    <!-- Delete document -->
+    <string name="document_delete">Delete document</string>
+    <string name="document_delete_title">Delete document?</string>
+    <string name="document_delete_message">The library copy will be deleted. Your original file is not affected.</string>
 
+    <!-- Sort and contents -->
+    <string name="sort_label">Sort by</string>
+    <string name="sort_recent">Recently read</string>
+    <string name="sort_imported">Recently imported</string>
+    <string name="sort_title">Title</string>
+    <string name="reader_toc">Contents</string>
 </resources>

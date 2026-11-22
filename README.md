@@ -14,6 +14,7 @@
 - **目錄**：長文可從標題清單直接跳轉
 - **排序**：書庫可依最近閱讀、最近匯入或標題排序
 - **主題**：淺色、深色、跟隨系統
+- **語言**：繁體中文、简体中文、日本語、English（可跟隨系統，或在設定中指定）
 
 ## 建置
 
@@ -55,6 +56,18 @@
 apksigner sign --ks <your-keystore> --out app-release-signed.apk \
   app/build/outputs/apk/release/app-release-unsigned.apk
 ```
+
+## 語言
+
+介面支援繁體中文、简体中文、日本語與 English：
+
+- 預設跟隨系統語言；系統語言不在清單內時使用英文
+- 可在「設定 → 語言」個別指定，選擇後 App 會重新載入
+- Android 13 以上也可在「系統設定 → 應用程式 → 4Sunflower → 語言」設定
+
+翻譯字串位於 `res/values/`（英文，預設）、`res/values-b+zh+Hans/`、
+`res/values-b+zh+Hant/`、`res/values-ja/`。`TranslationConsistencyTest`
+會檢查各語系的 key 與格式參數是否一致。
 
 ## 資料與隱私
 
