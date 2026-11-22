@@ -17,7 +17,6 @@
     <string name="search_clear">清除搜尋</string>
     <string name="action_import">匯入文件</string>
     <string name="my_documents">我的文件</string>
-    <string name="document_count">共 %1$d 篇</string>
     <string name="filter_all">全部</string>
     <string name="filter_recent">最近閱讀</string>
     <string name="filter_uncategorized">未分類</string>
