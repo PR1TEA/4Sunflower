@@ -10,18 +10,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.lifecycleScope
+import dev.pr1tea.foursunflower.data.AppGraph
 import dev.pr1tea.foursunflower.data.AppPreferences
-import dev.pr1tea.foursunflower.data.DocumentRepository
 import dev.pr1tea.foursunflower.data.IncomingDocument
 import dev.pr1tea.foursunflower.data.IntentDocumentReader
 import dev.pr1tea.foursunflower.ui.AppRoot
 import dev.pr1tea.foursunflower.ui.theme.FourSunflowerTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
     private lateinit var preferences: AppPreferences
-    private lateinit var documents: DocumentRepository
     private lateinit var intentReader: IntentDocumentReader
+    private lateinit var graph: AppGraph
 
     private var incomingDocument by mutableStateOf<IncomingDocument?>(null)
 
@@ -30,8 +33,12 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         preferences = AppPreferences(this)
-        documents = DocumentRepository(this)
         intentReader = IntentDocumentReader(this)
+        graph = AppGraph.get(this)
+
+        lifecycleScope.launch(Dispatchers.IO) {
+            graph.initialize()
+        }
 
         handleIncomingIntent(intent)
 
@@ -40,7 +47,8 @@ class MainActivity : ComponentActivity() {
 
             FourSunflowerTheme(themeMode = themeMode) {
                 AppRoot(
-                    documents = documents.documents(),
+                    documentRepository = graph.documentRepository,
+                    contentUriImporter = graph.contentUriImporter,
                     themeMode = themeMode,
                     incomingDocument = incomingDocument,
                     onIncomingDocumentClosed = {
@@ -68,7 +76,8 @@ class MainActivity : ComponentActivity() {
         val document = intentReader.read(intent)
         incomingDocument = document
 
-        val isExternalRequest = intent.action == Intent.ACTION_VIEW || intent.action == Intent.ACTION_SEND
+        val isExternalRequest =
+            intent.action == Intent.ACTION_VIEW || intent.action == Intent.ACTION_SEND
         if (document == null && isExternalRequest) {
             Toast.makeText(this, R.string.open_failed, Toast.LENGTH_SHORT).show()
         }

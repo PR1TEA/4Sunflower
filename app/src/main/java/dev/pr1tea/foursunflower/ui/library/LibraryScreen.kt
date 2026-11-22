@@ -1,132 +1,340 @@
 package dev.pr1tea.foursunflower.ui.library
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.pr1tea.foursunflower.R
-import dev.pr1tea.foursunflower.data.LibraryDocument
+import dev.pr1tea.foursunflower.data.repository.DocumentRepository
+import dev.pr1tea.foursunflower.domain.model.Document
+import dev.pr1tea.foursunflower.domain.model.DocumentFilter
 
 /**
- * 首頁：書庫列表。
+ * 書庫首頁。
+ *
+ * 版面：標題 + 匯入按鈕 → 搜尋 → 文件數 → 篩選 chips → 最近閱讀 / 全部文件。
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LibraryScreen(
-    documents: List<LibraryDocument>,
-    onOpenDocument: (String) -> Unit,
-    onOpenSettings: () -> Unit,
+    repository: DocumentRepository,
+    onImportClick: () -> Unit,
+    onOpenDocument: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Scaffold(
-        modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            TopAppBar(
-                title = { Text(text = stringResource(R.string.app_name)) },
-                actions = {
-                    IconButton(onClick = onOpenSettings) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_tune),
-                            contentDescription = stringResource(R.string.action_settings),
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground,
-                    actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                ),
-            )
-        },
-    ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            item {
-                Text(
-                    text = stringResource(R.string.library_section),
-                    modifier = Modifier.padding(bottom = 4.dp),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
+    var query by rememberSaveable { mutableStateOf("") }
+    var filter by rememberSaveable { mutableStateOf(LibraryFilter.All) }
+    val trimmedQuery = query.trim()
 
-            items(documents, key = { it.id }) { document ->
-                DocumentCard(
-                    document = document,
-                    onClick = { onOpenDocument(document.id) },
-                )
+    val allDocuments by remember(trimmedQuery) {
+        repository.observeDocuments(DocumentFilter(query = trimmedQuery))
+    }.collectAsState(initial = emptyList())
+
+    val uncategorizedDocuments by remember(trimmedQuery) {
+        repository.observeDocuments(
+            DocumentFilter(query = trimmedQuery, uncategorizedOnly = true),
+        )
+    }.collectAsState(initial = emptyList())
+
+    val recentDocuments by remember {
+        repository.observeRecent(RECENT_QUERY_LIMIT)
+    }.collectAsState(initial = emptyList())
+    val recentSection = recentDocuments.take(RECENT_SECTION_LIMIT)
+
+    val totalCount by remember {
+        repository.observeDocumentCount()
+    }.collectAsState(initial = 0)
+
+    val displayed = when (filter) {
+        LibraryFilter.All -> allDocuments
+        LibraryFilter.Recent -> recentDocuments.filter { it.matches(trimmedQuery) }
+        LibraryFilter.Uncategorized -> uncategorizedDocuments
+    }
+
+    // 首頁同時顯示「最近閱讀」與「全部文件」時，避免同一張卡片出現兩次
+    val recentIds = if (filter == LibraryFilter.All && trimmedQuery.isEmpty()) {
+        recentSection.map { it.id }.toSet()
+    } else {
+        emptySet()
+    }
+    val remainingDocuments = displayed.filterNot { it.id in recentIds }
+
+    Column(modifier = modifier.fillMaxSize()) {
+        LibraryHeader(onImportClick = onImportClick)
+
+        SearchField(
+            query = query,
+            onQueryChange = { query = it },
+            modifier = Modifier.padding(horizontal = 20.dp),
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(R.string.my_documents),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = stringResource(R.string.document_count, totalCount),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        FilterRow(selected = filter, onSelect = { filter = it })
+
+        Spacer(modifier = Modifier.height(4.dp))
+
+        if (displayed.isEmpty()) {
+            EmptyState(
+                title = stringResource(emptyTitleRes(filter, trimmedQuery)),
+                message = stringResource(emptyMessageRes(filter, trimmedQuery)),
+            )
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                if (recentIds.isNotEmpty()) {
+                    item(key = "recent-title") {
+                        SectionTitle(text = stringResource(R.string.section_recent))
+                    }
+                    items(recentSection, key = { "recent-${it.id}" }) { document ->
+                        DocumentCard(document = document, onClick = { onOpenDocument(document.id) })
+                    }
+                    if (remainingDocuments.isNotEmpty()) {
+                        item(key = "all-title") {
+                            SectionTitle(text = stringResource(R.string.section_all))
+                        }
+                    }
+                }
+
+                items(remainingDocuments, key = { it.id }) { document ->
+                    DocumentCard(document = document, onClick = { onOpenDocument(document.id) })
+                }
             }
         }
     }
 }
 
 @Composable
-private fun DocumentCard(
-    document: LibraryDocument,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Card(
-        onClick = onClick,
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ),
+private fun LibraryHeader(onImportClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp)) {
+        Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = document.title,
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
+                text = stringResource(R.string.app_name),
+                style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.onBackground,
             )
-
-            if (document.excerpt.isNotBlank()) {
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = document.excerpt,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = stringResource(R.string.reading_minutes, document.readingMinutes),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.secondary,
+                text = stringResource(R.string.home_subtitle),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        FilledIconButton(
+            onClick = onImportClick,
+            shape = CircleShape,
+            colors = IconButtonDefaults.filledIconButtonColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+            ),
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_plus),
+                contentDescription = stringResource(R.string.action_import),
             )
         }
     }
 }
+
+@Composable
+private fun SearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        modifier = modifier.fillMaxWidth(),
+        placeholder = {
+            Text(
+                text = stringResource(R.string.search_hint),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+        },
+        leadingIcon = {
+            Icon(
+                painter = painterResource(R.drawable.ic_search),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        },
+        trailingIcon = if (query.isEmpty()) {
+            null
+        } else {
+            {
+                IconButton(onClick = { onQueryChange("") }) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_clear),
+                        contentDescription = stringResource(R.string.search_clear),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        },
+        singleLine = true,
+        shape = RoundedCornerShape(28.dp),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            focusedBorderColor = Color.Transparent,
+            unfocusedBorderColor = Color.Transparent,
+        ),
+    )
+}
+
+@Composable
+private fun FilterRow(selected: LibraryFilter, onSelect: (LibraryFilter) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        LibraryFilter.entries.forEach { filter ->
+            FilterChip(
+                selected = filter == selected,
+                onClick = { onSelect(filter) },
+                label = { Text(text = stringResource(filter.labelRes)) },
+                shape = RoundedCornerShape(50),
+                border = null,
+                colors = FilterChipDefaults.filterChipColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                ),
+            )
+        }
+    }
+}
+
+@Composable
+private fun SectionTitle(text: String) {
+    Text(
+        text = text,
+        modifier = Modifier.padding(top = 4.dp, bottom = 2.dp),
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+@Composable
+private fun EmptyState(title: String, message: String) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 32.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
+        }
+    }
+}
+
+private fun emptyTitleRes(filter: LibraryFilter, query: String): Int = when {
+    query.isNotEmpty() -> R.string.empty_search_title
+    filter == LibraryFilter.Uncategorized -> R.string.empty_filter_title
+    filter == LibraryFilter.Recent -> R.string.empty_filter_title
+    else -> R.string.empty_library_title
+}
+
+private fun emptyMessageRes(filter: LibraryFilter, query: String): Int = when {
+    query.isNotEmpty() -> R.string.empty_search_message
+    filter == LibraryFilter.Uncategorized -> R.string.empty_filter_message
+    filter == LibraryFilter.Recent -> R.string.empty_filter_message
+    else -> R.string.empty_library_message
+}
+
+private fun Document.matches(query: String): Boolean {
+    if (query.isEmpty()) return true
+    return title.contains(query, ignoreCase = true) ||
+        originalFileName.contains(query, ignoreCase = true)
+}
+
+enum class LibraryFilter(@param:StringRes val labelRes: Int) {
+    All(R.string.filter_all),
+    Recent(R.string.filter_recent),
+    Uncategorized(R.string.filter_uncategorized),
+}
+
+private const val RECENT_SECTION_LIMIT = 3
+private const val RECENT_QUERY_LIMIT = 50

@@ -1,0 +1,101 @@
+package dev.pr1tea.foursunflower.ui.library
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import dev.pr1tea.foursunflower.R
+import dev.pr1tea.foursunflower.domain.model.Document
+
+/**
+ * 書庫中的文件卡片：標題、分類（含色點）、標籤。
+ */
+@Composable
+fun DocumentCard(
+    document: Document,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Card(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp)) {
+            Text(
+                text = document.title,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                CategoryLabel(document = document, modifier = Modifier.weight(1f))
+                TagsLabel(document = document)
+            }
+        }
+    }
+}
+
+@Composable
+private fun CategoryLabel(document: Document, modifier: Modifier = Modifier) {
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+        val category = document.category
+        if (category != null) {
+            Spacer(
+                modifier = Modifier
+                    .size(6.dp)
+                    .background(Color(category.colorArgb), CircleShape),
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+        }
+        Text(
+            text = category?.name ?: stringResource(R.string.uncategorized),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun TagsLabel(document: Document) {
+    if (document.tags.isEmpty()) return
+
+    val label = document.tags
+        .take(MAX_SHOWN_TAGS)
+        .joinToString(separator = " ") { "#${it.name}" }
+
+    Text(
+        text = label,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
+private const val MAX_SHOWN_TAGS = 2

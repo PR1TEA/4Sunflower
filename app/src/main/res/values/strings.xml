@@ -6,8 +6,44 @@
     <string name="action_back">返回</string>
     <string name="action_settings">設定</string>
 
-    <!-- 書庫 -->
-    <string name="library_section">我的書庫</string>
+    <!-- 底部導覽 -->
+    <string name="nav_library">書庫</string>
+    <string name="nav_tags">標籤</string>
+    <string name="nav_categories">分類</string>
+    <string name="nav_settings">設定</string>
+
+    <!-- 首頁 -->
+    <string name="home_subtitle">你的個人閱讀庫</string>
+    <string name="search_hint">搜尋文章、標籤……</string>
+    <string name="search_clear">清除搜尋</string>
+    <string name="action_import">匯入文件</string>
+    <string name="my_documents">我的文件</string>
+    <string name="document_count">共 %1$d 篇</string>
+    <string name="filter_all">全部</string>
+    <string name="filter_recent">最近閱讀</string>
+    <string name="filter_uncategorized">未分類</string>
+    <string name="section_recent">最近閱讀</string>
+    <string name="section_all">全部文件</string>
+    <string name="uncategorized">未分類</string>
+    <string name="seed_document_file_name">4Sunflower 技術棧.md</string>
+    <string name="empty_library_title">書庫還是空的</string>
+    <string name="empty_library_message">點右上角的加號匯入 Markdown 檔案</string>
+    <string name="empty_search_title">找不到符合的文件</string>
+    <string name="empty_search_message">換個關鍵字試試看</string>
+    <string name="empty_filter_title">這個分類還沒有文件</string>
+    <string name="empty_filter_message">匯入新文件或切換其他篩選條件</string>
+
+    <!-- 匯入結果 -->
+    <string name="import_rejected_type">只支援 .md、.markdown、.mdx 檔案</string>
+    <string name="import_rejected_too_large">檔案超過 10 MB</string>
+    <string name="import_rejected_empty">檔案是空的</string>
+    <string name="import_rejected_unreadable">無法讀取這個檔案</string>
+    <string name="import_rejected_storage">儲存檔案失敗</string>
+    <string name="import_duplicate">這份文件已經在書庫中</string>
+
+    <!-- 閱讀 -->
+    <string name="reader_loading">載入中……</string>
+    <string name="reader_error">無法開啟這份文件</string>
     <string name="reading_minutes">%1$d 分鐘</string>
     <string name="untitled_document">未命名文件</string>
     <string name="open_failed">無法開啟這個檔案</string>
@@ -23,4 +59,10 @@
     <string name="settings_font_size">字級</string>
     <string name="settings_line_spacing">行距</string>
     <string name="settings_pending">即將推出</string>
+
+    <!-- 尚未實作的頁面 -->
+    <string name="placeholder_tags_title">標籤</string>
+    <string name="placeholder_tags_message">標籤管理會在後續階段加入</string>
+    <string name="placeholder_categories_title">分類</string>
+    <string name="placeholder_categories_message">分類管理會在後續階段加入</string>
 </resources>

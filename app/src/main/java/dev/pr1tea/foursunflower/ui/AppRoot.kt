@@ -1,39 +1,116 @@
 package dev.pr1tea.foursunflower.ui
 
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import dev.pr1tea.foursunflower.R
 import dev.pr1tea.foursunflower.data.IncomingDocument
-import dev.pr1tea.foursunflower.data.LibraryDocument
+import dev.pr1tea.foursunflower.data.files.ContentUriImporter
+import dev.pr1tea.foursunflower.data.repository.DocumentRepository
+import dev.pr1tea.foursunflower.domain.model.ImportResult
+import dev.pr1tea.foursunflower.domain.model.RejectReason
 import dev.pr1tea.foursunflower.ui.library.LibraryScreen
+import dev.pr1tea.foursunflower.ui.placeholder.PlaceholderScreen
+import dev.pr1tea.foursunflower.ui.reader.ReaderRoute
 import dev.pr1tea.foursunflower.ui.reader.ReaderScreen
 import dev.pr1tea.foursunflower.ui.settings.SettingsScreen
 import dev.pr1tea.foursunflower.ui.theme.ThemeMode
+import kotlinx.coroutines.launch
+
+/**
+ * 底部導覽的四個頁面。
+ */
+enum class HomeTab {
+    Library,
+    Tags,
+    Categories,
+    Settings,
+}
 
 /**
  * App 的畫面切換。
  *
- * 目前只有三個畫面，用最少的狀態處理即可；
- * 若之後增加到需要深層連結或返回堆疊，再換成 Navigation Compose。
+ * - 書庫 / 標籤 / 分類 / 設定：底部導覽
+ * - 閱讀畫面與外部 Intent 帶來的文件：覆蓋整頁
  */
 @Composable
 fun AppRoot(
-    documents: List<LibraryDocument>,
+    documentRepository: DocumentRepository,
+    contentUriImporter: ContentUriImporter,
     themeMode: ThemeMode,
     incomingDocument: IncomingDocument?,
     onIncomingDocumentClosed: () -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
 ) {
-    var openedDocumentId by rememberSaveable { mutableStateOf<String?>(null) }
-    var settingsVisible by rememberSaveable { mutableStateOf(false) }
+    var openedDocumentId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var selectedTab by rememberSaveable { mutableStateOf(HomeTab.Library) }
 
-    val openedDocument = openedDocumentId?.let { id -> documents.firstOrNull { it.id == id } }
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    val messageDuplicate = stringResource(R.string.import_duplicate)
+    val messageUnsupported = stringResource(R.string.import_rejected_type)
+    val messageTooLarge = stringResource(R.string.import_rejected_too_large)
+    val messageEmpty = stringResource(R.string.import_rejected_empty)
+    val messageUnreadable = stringResource(R.string.import_rejected_unreadable)
+    val messageStorage = stringResource(R.string.import_rejected_storage)
+
+    val pickDocument = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                when (val result = contentUriImporter.import(uri)) {
+                    is ImportResult.Imported -> openedDocumentId = result.documentId
+
+                    is ImportResult.Duplicate -> {
+                        // 已在書庫中：直接打開既有文件，並用 Toast 說明
+                        Toast.makeText(context, messageDuplicate, Toast.LENGTH_SHORT).show()
+                        openedDocumentId = result.documentId
+                    }
+
+                    is ImportResult.Rejected -> {
+                        val message = when (result.reason) {
+                            RejectReason.UNSUPPORTED_TYPE -> messageUnsupported
+                            RejectReason.TOO_LARGE -> messageTooLarge
+                            RejectReason.EMPTY_FILE -> messageEmpty
+                            RejectReason.UNREADABLE -> messageUnreadable
+                            RejectReason.STORAGE_FAILED -> messageStorage
+                        }
+                        snackbarHostState.showSnackbar(message)
+                    }
+                }
+            }
+        }
+    }
+
+    val documentId = openedDocumentId
 
     when {
-        // 由外部開啟或分享進來的文件優先顯示
         incomingDocument != null -> {
             BackHandler { onIncomingDocumentClosed() }
             ReaderScreen(
@@ -43,28 +120,110 @@ fun AppRoot(
             )
         }
 
-        settingsVisible -> {
-            BackHandler { settingsVisible = false }
-            SettingsScreen(
-                themeMode = themeMode,
-                onThemeModeChange = onThemeModeChange,
-                onBack = { settingsVisible = false },
-            )
-        }
-
-        openedDocument != null -> {
+        documentId != null -> {
             BackHandler { openedDocumentId = null }
-            ReaderScreen(
-                title = openedDocument.title,
-                blocks = openedDocument.blocks,
+            ReaderRoute(
+                documentId = documentId,
+                repository = documentRepository,
                 onBack = { openedDocumentId = null },
             )
         }
 
-        else -> LibraryScreen(
-            documents = documents,
-            onOpenDocument = { openedDocumentId = it },
-            onOpenSettings = { settingsVisible = true },
+        else -> {
+            BackHandler(enabled = selectedTab != HomeTab.Library) {
+                selectedTab = HomeTab.Library
+            }
+
+            Scaffold(
+                modifier = Modifier.fillMaxSize(),
+                containerColor = MaterialTheme.colorScheme.background,
+                snackbarHost = { SnackbarHost(snackbarHostState) },
+                bottomBar = {
+                    HomeNavigationBar(
+                        selected = selectedTab,
+                        onSelect = { selectedTab = it },
+                    )
+                },
+            ) { innerPadding ->
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                ) {
+                    when (selectedTab) {
+                        HomeTab.Library -> LibraryScreen(
+                            repository = documentRepository,
+                            onImportClick = { pickDocument.launch(arrayOf("*/*")) },
+                            onOpenDocument = { openedDocumentId = it },
+                        )
+
+                        HomeTab.Tags -> PlaceholderScreen(
+                            title = stringResource(R.string.placeholder_tags_title),
+                            message = stringResource(R.string.placeholder_tags_message),
+                        )
+
+                        HomeTab.Categories -> PlaceholderScreen(
+                            title = stringResource(R.string.placeholder_categories_title),
+                            message = stringResource(R.string.placeholder_categories_message),
+                        )
+
+                        HomeTab.Settings -> SettingsScreen(
+                            themeMode = themeMode,
+                            onThemeModeChange = onThemeModeChange,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeNavigationBar(selected: HomeTab, onSelect: (HomeTab) -> Unit) {
+    NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+        NavigationBarItem(
+            selected = selected == HomeTab.Library,
+            onClick = { onSelect(HomeTab.Library) },
+            icon = {
+                Icon(
+                    painter = painterResource(R.drawable.ic_library),
+                    contentDescription = null,
+                )
+            },
+            label = { Text(text = stringResource(R.string.nav_library)) },
+        )
+        NavigationBarItem(
+            selected = selected == HomeTab.Tags,
+            onClick = { onSelect(HomeTab.Tags) },
+            icon = {
+                Icon(
+                    painter = painterResource(R.drawable.ic_tags),
+                    contentDescription = null,
+                )
+            },
+            label = { Text(text = stringResource(R.string.nav_tags)) },
+        )
+        NavigationBarItem(
+            selected = selected == HomeTab.Categories,
+            onClick = { onSelect(HomeTab.Categories) },
+            icon = {
+                Icon(
+                    painter = painterResource(R.drawable.ic_categories),
+                    contentDescription = null,
+                )
+            },
+            label = { Text(text = stringResource(R.string.nav_categories)) },
+        )
+        NavigationBarItem(
+            selected = selected == HomeTab.Settings,
+            onClick = { onSelect(HomeTab.Settings) },
+            icon = {
+                Icon(
+                    painter = painterResource(R.drawable.ic_tune),
+                    contentDescription = null,
+                )
+            },
+            label = { Text(text = stringResource(R.string.nav_settings)) },
         )
     }
 }
