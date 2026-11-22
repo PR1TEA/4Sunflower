@@ -53,7 +53,7 @@ adb install 4Sunflower-v0.1.0.apk
 ## 驗證資訊
 
 ```
-SHA-256  1f78cc55d38b4b531e59861dd71b1b20adf0736d7fd4d77122d430aeb7d77760
+SHA-256  1ec95a29f4e393e093018f7cf21d2e55a90a50e910f9d78cb58d96a9b44024d1
 簽章      APK Signature Scheme v3
 憑證      CN=PR1TEA, OU=4Sunflower, O=PR1TEA, C=TW
 憑證 SHA-256
@@ -70,6 +70,11 @@ SHA-256  1f78cc55d38b4b531e59861dd71b1b20adf0736d7fd4d77122d430aeb7d77760
 
 未簽章的 APK 會產生在 `app/build/outputs/apk/release/app-release-unsigned.apk`，
 再以 `apksigner` 加上自己的金鑰即可。
+
+## 本版修正
+
+- 設定、分類、標籤頁頂部多餘的空白（內外兩層 Scaffold 重複套用系統列內距）
+- Activity 重建（切換語言、旋轉螢幕）後誤開 id = 0 的文件而顯示「無法開啟這份文件」
 
 ## 已知限制
 
