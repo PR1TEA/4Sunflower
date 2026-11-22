@@ -24,7 +24,6 @@
     <string name="section_recent">最近阅读</string>
     <string name="section_all">全部文件</string>
     <string name="uncategorized">未分类</string>
-    <string name="seed_document_file_name">4Sunflower 技术栈.md</string>
     <string name="empty_library_title">书库还是空的</string>
     <string name="empty_library_message">点右上角的加号导入 Markdown 文件</string>
     <string name="empty_search_title">找不到符合条件的文件</string>

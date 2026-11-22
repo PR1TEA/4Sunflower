@@ -17,6 +17,18 @@
 - **語言**：繁體中文、简体中文、日本語、English（可跟隨系統，或在設定中指定）
 - **內建示例**：首次啟動會匯入一篇四語系的技術棧說明文章，語言依當下 App 語言決定
 
+## 發行版
+
+最新版本：**v0.1.0**（2026-11-22）
+
+- 下載 APK：[`releases/v0.1/4Sunflower-v0.1.0.apk`](releases/v0.1/4Sunflower-v0.1.0.apk)
+- 發行說明：[`releases/v0.1/RELEASE_NOTES.md`](releases/v0.1/RELEASE_NOTES.md)
+- 校驗碼：[`releases/v0.1/SHA256SUMS.txt`](releases/v0.1/SHA256SUMS.txt)
+
+```bash
+adb install releases/v0.1/4Sunflower-v0.1.0.apk
+```
+
 ## 建置
 
 ```bash

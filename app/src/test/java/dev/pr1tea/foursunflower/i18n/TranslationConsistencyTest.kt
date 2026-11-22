@@ -33,6 +33,7 @@ class TranslationConsistencyTest {
         "about_developer_name",
         "about_copyright",
         "about_license_value",
+        "seed_document_file_name",
     )
 
     @Test

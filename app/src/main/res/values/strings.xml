@@ -27,7 +27,7 @@
     <string name="section_recent">Recently read</string>
     <string name="section_all">All documents</string>
     <string name="uncategorized">Uncategorized</string>
-    <string name="seed_document_file_name">4Sunflower Tech Stack.md</string>
+    <string name="seed_document_file_name" translatable="false">4Sunflower Tech Stack.md</string>
     <string name="empty_library_title">Your library is empty</string>
     <string name="empty_library_message">Tap the + button to import a Markdown file</string>
     <string name="empty_search_title">No matching documents</string>

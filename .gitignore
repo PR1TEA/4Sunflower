@@ -16,3 +16,6 @@ local.properties
 
 # 設計稿暫不進版控（打包圖示時再決定）
 /design/
+
+# 發行簽章金鑰（絕不進版控）
+/.keystore/

@@ -24,7 +24,6 @@
     <string name="section_recent">最近読んだ</string>
     <string name="section_all">すべてのドキュメント</string>
     <string name="uncategorized">未分類</string>
-    <string name="seed_document_file_name">4Sunflower 技術スタック.md</string>
     <string name="empty_library_title">ライブラリは空です</string>
     <string name="empty_library_message">右上の + から Markdown ファイルを読み込めます</string>
     <string name="empty_search_title">一致するドキュメントがありません</string>

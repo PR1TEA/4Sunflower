@@ -23,7 +23,6 @@
     <string name="section_recent">最近閱讀</string>
     <string name="section_all">全部文件</string>
     <string name="uncategorized">未分類</string>
-    <string name="seed_document_file_name">4Sunflower 技術棧.md</string>
     <string name="empty_library_title">書庫還是空的</string>
     <string name="empty_library_message">點右上角的加號匯入 Markdown 檔案</string>
     <string name="empty_search_title">找不到符合的文件</string>
