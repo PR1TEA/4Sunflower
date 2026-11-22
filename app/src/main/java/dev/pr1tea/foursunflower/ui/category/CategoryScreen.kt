@@ -1,25 +1,17 @@
 package dev.pr1tea.foursunflower.ui.category
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -39,7 +31,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -47,6 +38,10 @@ import dev.pr1tea.foursunflower.R
 import dev.pr1tea.foursunflower.data.repository.CategoryRepository
 import dev.pr1tea.foursunflower.data.repository.CategoryWriteResult
 import dev.pr1tea.foursunflower.domain.model.Category
+import dev.pr1tea.foursunflower.ui.common.LabelEditDialog
+import dev.pr1tea.foursunflower.ui.common.LabelPalette
+import dev.pr1tea.foursunflower.ui.common.LabelRow
+import dev.pr1tea.foursunflower.ui.common.LabelPalette
 import kotlinx.coroutines.launch
 
 /**
@@ -102,7 +97,7 @@ fun CategoryScreen(
             contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
         ) {
             item(key = "uncategorized") {
-                CategoryRow(
+                LabelRow(
                     name = stringResource(R.string.uncategorized),
                     count = uncategorizedCount,
                     color = null,
@@ -120,7 +115,7 @@ fun CategoryScreen(
             }
 
             items(categories, key = { it.id }) { category ->
-                CategoryRow(
+                LabelRow(
                     name = category.name,
                     count = category.documentCount,
                     color = category.colorArgb,
@@ -144,8 +139,16 @@ fun CategoryScreen(
     }
 
     editTarget?.let { target ->
-        CategoryEditDialog(
-            initial = target.category,
+        LabelEditDialog(
+            titleRes = if (target.category == null) {
+                R.string.category_new_title
+            } else {
+                R.string.category_edit_title
+            },
+            labelRes = R.string.category_name_label,
+            hintRes = R.string.category_name_hint,
+            initialName = target.category?.name.orEmpty(),
+            initialColor = target.category?.colorArgb ?: LabelPalette.first(),
             errorMessage = editError,
             onDismiss = {
                 editTarget = null
@@ -203,91 +206,6 @@ fun CategoryScreen(
                 }
             },
         )
-    }
-}
-
-@Composable
-private fun CategoryRow(
-    name: String,
-    count: Int,
-    color: Long?,
-    onClick: () -> Unit,
-    onEdit: (() -> Unit)? = null,
-    onDelete: (() -> Unit)? = null,
-) {
-    var menuVisible by remember { mutableStateOf(false) }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (color == null) {
-            Spacer(
-                modifier = Modifier
-                    .size(10.dp)
-                    .background(Color.Transparent, CircleShape),
-            )
-        } else {
-            Box(
-                modifier = Modifier
-                    .size(10.dp)
-                    .background(Color(color), CircleShape),
-            )
-        }
-
-        Spacer(modifier = Modifier.width(12.dp))
-
-        Text(
-            text = name,
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-
-        Text(
-            text = stringResource(R.string.document_count_short, count),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-
-        if (onEdit != null && onDelete != null) {
-            Box {
-                IconButton(onClick = { menuVisible = true }) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_more),
-                        contentDescription = stringResource(R.string.action_more),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                DropdownMenu(
-                    expanded = menuVisible,
-                    onDismissRequest = { menuVisible = false },
-                ) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.action_edit)) },
-                        onClick = {
-                            menuVisible = false
-                            onEdit()
-                        },
-                    )
-                    DropdownMenuItem(
-                        text = {
-                            Text(
-                                text = stringResource(R.string.action_delete),
-                                color = MaterialTheme.colorScheme.error,
-                            )
-                        },
-                        onClick = {
-                            menuVisible = false
-                            onDelete()
-                        },
-                    )
-                }
-            }
-        }
     }
 }
 

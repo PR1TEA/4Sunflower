@@ -26,6 +26,9 @@ interface TagDao {
     @Query("SELECT * FROM tags WHERE id = :tagId")
     suspend fun findById(tagId: Long): TagEntity?
 
+    @Query("SELECT * FROM tags WHERE id = :tagId")
+    fun observeById(tagId: Long): Flow<TagEntity?>
+
     @Query("SELECT * FROM tags ORDER BY name COLLATE NOCASE ASC")
     fun observeAll(): Flow<List<TagEntity>>
 

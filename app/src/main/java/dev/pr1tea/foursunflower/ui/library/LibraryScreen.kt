@@ -43,8 +43,10 @@ import androidx.compose.ui.unit.dp
 import dev.pr1tea.foursunflower.R
 import dev.pr1tea.foursunflower.data.repository.CategoryRepository
 import dev.pr1tea.foursunflower.data.repository.DocumentRepository
+import dev.pr1tea.foursunflower.data.repository.TagRepository
 import dev.pr1tea.foursunflower.domain.model.Document
 import dev.pr1tea.foursunflower.domain.model.DocumentFilter
+import dev.pr1tea.foursunflower.ui.common.TagFilterRow
 
 /**
  * 書庫首頁。
@@ -55,22 +57,34 @@ import dev.pr1tea.foursunflower.domain.model.DocumentFilter
 fun LibraryScreen(
     repository: DocumentRepository,
     categoryRepository: CategoryRepository,
+    tagRepository: TagRepository,
     onImportClick: () -> Unit,
     onOpenDocument: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf(LibraryFilter.All) }
-    var assignTarget by remember { mutableStateOf<Document?>(null) }
+    var selectedTagId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var actionsDocumentId by remember { mutableStateOf<Long?>(null) }
     val trimmedQuery = query.trim()
 
-    val allDocuments by remember(trimmedQuery) {
-        repository.observeDocuments(DocumentFilter(query = trimmedQuery))
+    val tags by remember {
+        tagRepository.observeTags()
     }.collectAsState(initial = emptyList())
 
-    val uncategorizedDocuments by remember(trimmedQuery) {
+    val allDocuments by remember(trimmedQuery, selectedTagId) {
         repository.observeDocuments(
-            DocumentFilter(query = trimmedQuery, uncategorizedOnly = true),
+            DocumentFilter(query = trimmedQuery, tagId = selectedTagId),
+        )
+    }.collectAsState(initial = emptyList())
+
+    val uncategorizedDocuments by remember(trimmedQuery, selectedTagId) {
+        repository.observeDocuments(
+            DocumentFilter(
+                query = trimmedQuery,
+                tagId = selectedTagId,
+                uncategorizedOnly = true,
+            ),
         )
     }.collectAsState(initial = emptyList())
 
@@ -85,7 +99,9 @@ fun LibraryScreen(
 
     val displayed = when (filter) {
         LibraryFilter.All -> allDocuments
-        LibraryFilter.Recent -> recentDocuments.filter { it.matches(trimmedQuery) }
+        LibraryFilter.Recent -> recentDocuments.filter {
+            it.matches(trimmedQuery) && it.hasTag(selectedTagId)
+        }
         LibraryFilter.Uncategorized -> uncategorizedDocuments
     }
 
@@ -131,6 +147,15 @@ fun LibraryScreen(
 
         FilterRow(selected = filter, onSelect = { filter = it })
 
+        if (tags.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(8.dp))
+            TagFilterRow(
+                tags = tags,
+                selectedTagId = selectedTagId,
+                onSelectTag = { selectedTagId = it },
+            )
+        }
+
         Spacer(modifier = Modifier.height(4.dp))
 
         if (displayed.isEmpty()) {
@@ -152,7 +177,7 @@ fun LibraryScreen(
                         DocumentCard(
                             document = document,
                             onClick = { onOpenDocument(document.id) },
-                            onLongClick = { assignTarget = document },
+                            onLongClick = { actionsDocumentId = document.id },
                         )
                     }
                     if (remainingDocuments.isNotEmpty()) {
@@ -166,18 +191,20 @@ fun LibraryScreen(
                     DocumentCard(
                         document = document,
                         onClick = { onOpenDocument(document.id) },
-                        onLongClick = { assignTarget = document },
+                        onLongClick = { actionsDocumentId = document.id },
                     )
                 }
             }
         }
     }
 
-    assignTarget?.let { target ->
-        CategoryPickerSheet(
-            document = target,
+    actionsDocumentId?.let { id ->
+        DocumentActionsSheet(
+            documentId = id,
+            documentRepository = repository,
             categoryRepository = categoryRepository,
-            onDismiss = { assignTarget = null },
+            tagRepository = tagRepository,
+            onDismiss = { actionsDocumentId = null },
         )
     }
 }
@@ -342,6 +369,9 @@ private fun emptyMessageRes(filter: LibraryFilter, query: String): Int = when {
     filter == LibraryFilter.Recent -> R.string.empty_filter_message
     else -> R.string.empty_library_message
 }
+
+private fun Document.hasTag(tagId: Long?): Boolean =
+    tagId == null || tags.any { it.id == tagId }
 
 private fun Document.matches(query: String): Boolean {
     if (query.isEmpty()) return true

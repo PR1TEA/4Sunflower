@@ -1,4 +1,4 @@
-package dev.pr1tea.foursunflower.ui.category
+package dev.pr1tea.foursunflower.ui.common
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -18,12 +18,12 @@ import androidx.compose.ui.unit.dp
 import dev.pr1tea.foursunflower.R
 
 /**
- * 分類可選的顏色。
+ * 分類與標籤共用的顏色選項。
  *
  * 都是低飽和度的暖色／中性色，與主題的太陽花色調一致；
  * 以 ARGB 存進資料庫，因此切換深色模式也不會跑掉。
  */
-val CategoryPalette: List<Long> = listOf(
+val LabelPalette: List<Long> = listOf(
     0xFF8A6A3B, // 赭黃
     0xFF5B6B4F, // 鼠尾草綠
     0xFF7A5A62, // 藕紫
@@ -42,7 +42,7 @@ fun ColorPickerRow(
     modifier: Modifier = Modifier,
 ) {
     Row(modifier = modifier) {
-        CategoryPalette.forEach { color ->
+        LabelPalette.forEach { color ->
             val selected = color == selectedColor
             Box(
                 modifier = Modifier

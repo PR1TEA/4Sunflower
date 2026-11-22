@@ -21,7 +21,10 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -32,15 +35,18 @@ import androidx.compose.ui.unit.dp
 import dev.pr1tea.foursunflower.R
 import dev.pr1tea.foursunflower.data.repository.CategoryRepository
 import dev.pr1tea.foursunflower.data.repository.DocumentRepository
+import dev.pr1tea.foursunflower.data.repository.TagRepository
 import dev.pr1tea.foursunflower.domain.model.Category
 import dev.pr1tea.foursunflower.domain.model.Document
 import dev.pr1tea.foursunflower.domain.model.DocumentFilter
+import dev.pr1tea.foursunflower.ui.common.TagFilterRow
 import dev.pr1tea.foursunflower.ui.library.DocumentCard
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 
 /**
  * 某個分類下的文件列表；[categoryId] 為 null 代表「未分類」。
+ *
+ * 這裡可以再疊加標籤篩選，形成「分類 + 標籤」的組合條件。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -48,6 +54,7 @@ fun CategoryDocumentsScreen(
     categoryId: Long?,
     documentRepository: DocumentRepository,
     categoryRepository: CategoryRepository,
+    tagRepository: TagRepository,
     onOpenDocument: (Long) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -56,12 +63,18 @@ fun CategoryDocumentsScreen(
         if (categoryId == null) flowOf<Category?>(null) else categoryRepository.observeCategory(categoryId)
     }.collectAsState(initial = null)
 
-    val filter = remember(categoryId) {
-        if (categoryId == null) {
-            DocumentFilter(uncategorizedOnly = true)
-        } else {
-            DocumentFilter(categoryId = categoryId)
-        }
+    val tags by remember {
+        tagRepository.observeTags()
+    }.collectAsState(initial = emptyList())
+
+    var selectedTagId by rememberSaveable { mutableStateOf<Long?>(null) }
+
+    val filter = remember(categoryId, selectedTagId) {
+        DocumentFilter(
+            categoryId = categoryId,
+            uncategorizedOnly = categoryId == null,
+            tagId = selectedTagId,
+        )
     }
 
     val documents: List<Document> by remember(filter) {
@@ -75,9 +88,7 @@ fun CategoryDocumentsScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = {
-                    Text(text = title, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                },
+                title = { Text(text = title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
@@ -94,40 +105,52 @@ fun CategoryDocumentsScreen(
             )
         },
     ) { innerPadding ->
-        if (documents.isEmpty()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .padding(horizontal = 32.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = stringResource(R.string.category_documents_empty_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        textAlign = TextAlign.Center,
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = stringResource(R.string.category_documents_empty_message),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                    )
-                }
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
+        ) {
+            if (tags.isNotEmpty()) {
+                TagFilterRow(
+                    tags = tags,
+                    selectedTagId = selectedTagId,
+                    onSelectTag = { selectedTagId = it },
+                )
+                Spacer(modifier = Modifier.height(8.dp))
             }
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                items(documents, key = { it.id }) { document ->
-                    DocumentCard(document = document, onClick = { onOpenDocument(document.id) })
+
+            if (documents.isEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 32.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = stringResource(R.string.category_documents_empty_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            textAlign = TextAlign.Center,
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = stringResource(R.string.category_documents_empty_message),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    items(documents, key = { it.id }) { document ->
+                        DocumentCard(document = document, onClick = { onOpenDocument(document.id) })
+                    }
                 }
             }
         }

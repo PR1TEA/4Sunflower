@@ -30,12 +30,14 @@ import dev.pr1tea.foursunflower.R
 import dev.pr1tea.foursunflower.data.files.ContentUriImporter
 import dev.pr1tea.foursunflower.data.repository.CategoryRepository
 import dev.pr1tea.foursunflower.data.repository.DocumentRepository
+import dev.pr1tea.foursunflower.data.repository.TagRepository
 import dev.pr1tea.foursunflower.domain.model.ImportResult
 import dev.pr1tea.foursunflower.domain.model.RejectReason
 import dev.pr1tea.foursunflower.ui.category.CategoryDocumentsScreen
 import dev.pr1tea.foursunflower.ui.category.CategoryScreen
 import dev.pr1tea.foursunflower.ui.library.LibraryScreen
-import dev.pr1tea.foursunflower.ui.placeholder.PlaceholderScreen
+import dev.pr1tea.foursunflower.ui.tags.TagDocumentsScreen
+import dev.pr1tea.foursunflower.ui.tags.TagScreen
 import dev.pr1tea.foursunflower.ui.reader.ReaderRoute
 import dev.pr1tea.foursunflower.ui.settings.SettingsScreen
 import dev.pr1tea.foursunflower.ui.theme.ThemeMode
@@ -61,6 +63,7 @@ enum class HomeTab {
 fun AppRoot(
     documentRepository: DocumentRepository,
     categoryRepository: CategoryRepository,
+    tagRepository: TagRepository,
     contentUriImporter: ContentUriImporter,
     themeMode: ThemeMode,
     incomingDocumentId: Long?,
@@ -71,6 +74,8 @@ fun AppRoot(
     var selectedTab by rememberSaveable { mutableStateOf(HomeTab.Library) }
     var openedCategoryId by rememberSaveable { mutableStateOf<Long?>(null) }
     var categoryRouteOpen by rememberSaveable { mutableStateOf(false) }
+    var openedTagId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var tagRouteOpen by rememberSaveable { mutableStateOf(false) }
 
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -114,6 +119,7 @@ fun AppRoot(
 
     val documentId = openedDocumentId
     val externalDocumentId = incomingDocumentId
+    val tagId = openedTagId
 
     when {
         externalDocumentId != null -> {
@@ -140,8 +146,20 @@ fun AppRoot(
                 categoryId = openedCategoryId,
                 documentRepository = documentRepository,
                 categoryRepository = categoryRepository,
+                tagRepository = tagRepository,
                 onOpenDocument = { openedDocumentId = it },
                 onBack = { categoryRouteOpen = false },
+            )
+        }
+
+        tagRouteOpen && tagId != null -> {
+            BackHandler { tagRouteOpen = false }
+            TagDocumentsScreen(
+                tagId = tagId,
+                documentRepository = documentRepository,
+                tagRepository = tagRepository,
+                onOpenDocument = { openedDocumentId = it },
+                onBack = { tagRouteOpen = false },
             )
         }
 
@@ -170,13 +188,17 @@ fun AppRoot(
                         HomeTab.Library -> LibraryScreen(
                             repository = documentRepository,
                             categoryRepository = categoryRepository,
+                            tagRepository = tagRepository,
                             onImportClick = { pickDocument.launch(arrayOf("*/*")) },
                             onOpenDocument = { openedDocumentId = it },
                         )
 
-                        HomeTab.Tags -> PlaceholderScreen(
-                            title = stringResource(R.string.placeholder_tags_title),
-                            message = stringResource(R.string.placeholder_tags_message),
+                        HomeTab.Tags -> TagScreen(
+                            repository = tagRepository,
+                            onOpenTag = { tagId ->
+                                openedTagId = tagId
+                                tagRouteOpen = true
+                            },
                         )
 
                         HomeTab.Categories -> CategoryScreen(

@@ -4,7 +4,6 @@
 
     <!-- 通用動作 -->
     <string name="action_back">返回</string>
-    <string name="action_settings">設定</string>
 
     <!-- 底部導覽 -->
     <string name="nav_library">書庫</string>
@@ -45,7 +44,6 @@
     <!-- 閱讀 -->
     <string name="reader_loading">載入中……</string>
     <string name="reader_error">無法開啟這份文件</string>
-    <string name="reading_minutes">%1$d 分鐘</string>
     <string name="untitled_document">未命名文件</string>
 
     <!-- 設定 -->
@@ -73,7 +71,6 @@
     <string name="category_delete_message">此分類下的 %1$d 篇文章會回到「未分類」，文章本身不會被刪除。</string>
     <string name="category_name_blank">名稱不能空白</string>
     <string name="category_name_duplicate">已經有同名分類</string>
-    <string name="category_assign_title">指派分類</string>
     <string name="category_documents_empty_title">這個分類還沒有文件</string>
     <string name="category_documents_empty_message">在書庫長按文件即可指派分類</string>
     <string name="document_count_short">%1$d 篇</string>
@@ -83,7 +80,26 @@
     <string name="action_edit">編輯</string>
     <string name="action_more">更多選項</string>
 
-    <!-- 尚未實作的頁面 -->
-    <string name="placeholder_tags_title">標籤</string>
-    <string name="placeholder_tags_message">標籤管理會在後續階段加入</string>
+    <!-- 標籤 -->
+    <string name="tag_title">標籤</string>
+    <string name="tag_add">新增標籤</string>
+    <string name="tag_new_title">新增標籤</string>
+    <string name="tag_edit_title">編輯標籤</string>
+    <string name="tag_name_label">標籤名稱</string>
+    <string name="tag_name_hint">例如：Kotlin</string>
+    <string name="tag_delete_title">刪除標籤？</string>
+    <string name="tag_delete_message">這個標籤會從 %1$d 篇文章移除，文章本身不會被刪除。</string>
+    <string name="tag_name_blank">名稱不能空白</string>
+    <string name="tag_name_duplicate">已經有同名標籤</string>
+    <string name="tag_empty_message">還沒有標籤，點右上角的加號新增</string>
+    <string name="tag_documents_empty_title">這個標籤還沒有文件</string>
+    <string name="tag_documents_empty_message">長按書庫中的文件即可加上標籤</string>
+    <string name="filter_all_tags">全部標籤</string>
+
+    <!-- 文件設定面板 -->
+    <string name="document_actions_title">文件設定</string>
+    <string name="document_actions_category">分類</string>
+    <string name="document_actions_tags">標籤</string>
+    <string name="document_actions_no_tags">還沒有建立標籤，請先到「標籤」頁新增</string>
+
 </resources>

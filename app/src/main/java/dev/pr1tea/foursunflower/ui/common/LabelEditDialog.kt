@@ -1,6 +1,6 @@
-package dev.pr1tea.foursunflower.ui.category
+package dev.pr1tea.foursunflower.ui.common
 
-import androidx.compose.foundation.layout.Arrangement
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,41 +20,38 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.pr1tea.foursunflower.R
-import dev.pr1tea.foursunflower.domain.model.Category
 
 /**
- * 新增／編輯分類的對話框。
+ * 分類與標籤共用的「名稱 + 顏色」對話框。
  *
- * 名稱重複或空白時，錯誤訊息由呼叫端透過 [errorMessage] 傳回來顯示，
- * 對話框本身保持無狀態，避免把資料庫邏輯寫進 UI。
+ * 無狀態：錯誤訊息由呼叫端傳入，儲存結果也由呼叫端處理，
+ * 避免把資料庫邏輯寫進 UI。
  */
 @Composable
-fun CategoryEditDialog(
-    initial: Category?,
+fun LabelEditDialog(
+    @StringRes titleRes: Int,
+    @StringRes labelRes: Int,
+    @StringRes hintRes: Int,
+    initialName: String,
+    initialColor: Long,
     errorMessage: String?,
     onDismiss: () -> Unit,
     onSave: (name: String, color: Long) -> Unit,
 ) {
-    var name by remember(initial?.id) { mutableStateOf(initial?.name.orEmpty()) }
-    var color by remember(initial?.id) { mutableStateOf(initial?.colorArgb ?: CategoryPalette.first()) }
+    var name by remember(initialName) { mutableStateOf(initialName) }
+    var color by remember(initialColor) { mutableStateOf(initialColor) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = {
-            Text(
-                text = stringResource(
-                    if (initial == null) R.string.category_new_title else R.string.category_edit_title,
-                ),
-            )
-        },
+        title = { Text(text = stringResource(titleRes)) },
         text = {
             Column {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.category_name_label)) },
-                    placeholder = { Text(stringResource(R.string.category_name_hint)) },
+                    label = { Text(stringResource(labelRes)) },
+                    placeholder = { Text(stringResource(hintRes)) },
                     singleLine = true,
                     isError = errorMessage != null,
                 )

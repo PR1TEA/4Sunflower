@@ -131,6 +131,34 @@ class AppDatabaseTest {
     }
 
     @Test
+    fun documentCanHaveMultipleTags() = runBlocking {
+        val tagA = database.tagDao().insert(TagEntity(name = "Kotlin", color = COLOR))
+        val tagB = database.tagDao().insert(TagEntity(name = "教學", color = COLOR))
+        val documentId = database.documentDao().insert(document("文件", "hash-multi-tag"))
+
+        database.tagDao().attach(DocumentTagCrossRef(documentId = documentId, tagId = tagA))
+        database.tagDao().attach(DocumentTagCrossRef(documentId = documentId, tagId = tagB))
+
+        assertEquals(2, database.tagDao().tagIdsOf(documentId).size)
+        assertEquals(1, database.documentDao().observeFiltered(null, false, tagA, "").first().size)
+        assertEquals(1, database.documentDao().observeFiltered(null, false, tagB, "").first().size)
+    }
+
+    @Test
+    fun filterCombinesCategoryTagAndQuery() = runBlocking {
+        val categoryId = database.categoryDao().insert(CategoryEntity(name = "技術", color = COLOR))
+        val tagId = database.tagDao().insert(TagEntity(name = "Kotlin", color = COLOR))
+        val target = database.documentDao().insert(
+            document("Kotlin 指南", "hash-c1", categoryId = categoryId),
+        )
+        database.documentDao().insert(document("Java 指南", "hash-c2", categoryId = categoryId))
+        database.tagDao().attach(DocumentTagCrossRef(documentId = target, tagId = tagId))
+
+        assertEquals(1, database.documentDao().observeFiltered(categoryId, false, tagId, "Kotlin").first().size)
+        assertEquals(0, database.documentDao().observeFiltered(categoryId, false, tagId, "Java").first().size)
+    }
+
+    @Test
     fun filterByCategoryTagAndQuery() = runBlocking {
         val categoryId = database.categoryDao().insert(CategoryEntity(name = "技術", color = COLOR))
         val tagId = database.tagDao().insert(TagEntity(name = "Kotlin", color = COLOR))

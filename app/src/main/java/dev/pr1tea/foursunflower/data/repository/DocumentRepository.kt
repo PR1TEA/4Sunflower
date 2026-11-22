@@ -34,6 +34,9 @@ class DocumentRepository(
             )
             .map { rows -> rows.map { it.toDomain() } }
 
+    fun observeDocument(documentId: Long): Flow<Document?> =
+        documentDao.observeById(documentId).map { it?.toDomain() }
+
     fun observeRecent(limit: Int): Flow<List<Document>> =
         documentDao.observeRecent(limit).map { rows -> rows.map { it.toDomain() } }
 

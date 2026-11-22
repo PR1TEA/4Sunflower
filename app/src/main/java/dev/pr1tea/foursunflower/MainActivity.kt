@@ -54,6 +54,7 @@ class MainActivity : ComponentActivity() {
                 AppRoot(
                     documentRepository = graph.documentRepository,
                     categoryRepository = graph.categoryRepository,
+                    tagRepository = graph.tagRepository,
                     contentUriImporter = graph.contentUriImporter,
                     themeMode = themeMode,
                     incomingDocumentId = incomingDocumentId,

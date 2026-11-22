@@ -7,6 +7,7 @@ import dev.pr1tea.foursunflower.data.files.LibraryStorage
 import dev.pr1tea.foursunflower.data.local.AppDatabase
 import dev.pr1tea.foursunflower.data.repository.CategoryRepository
 import dev.pr1tea.foursunflower.data.repository.DefaultImportRepository
+import dev.pr1tea.foursunflower.data.repository.TagRepository
 import dev.pr1tea.foursunflower.data.repository.DocumentRepository
 
 /**
@@ -33,6 +34,8 @@ class AppGraph private constructor(context: Context) {
         categoryDao = database.categoryDao(),
         documentDao = database.documentDao(),
     )
+
+    val tagRepository: TagRepository = TagRepository(database.tagDao())
 
     val importRepository: DefaultImportRepository = DefaultImportRepository(
         storage = storage,
