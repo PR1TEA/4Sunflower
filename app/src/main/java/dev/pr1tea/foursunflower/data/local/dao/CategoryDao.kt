@@ -25,6 +25,12 @@ interface CategoryDao {
     @Query("SELECT * FROM categories WHERE id = :categoryId")
     suspend fun findById(categoryId: Long): CategoryEntity?
 
+    @Query("SELECT * FROM categories WHERE id = :categoryId")
+    fun observeById(categoryId: Long): Flow<CategoryEntity?>
+
+    @Query("SELECT MAX(sortOrder) FROM categories")
+    suspend fun maxSortOrder(): Int?
+
     @Query("SELECT * FROM categories ORDER BY sortOrder ASC, name COLLATE NOCASE ASC")
     fun observeAll(): Flow<List<CategoryEntity>>
 

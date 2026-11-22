@@ -226,5 +226,8 @@ private class FakeDocumentDao : DocumentDao {
 
     override fun observeCount(): Flow<Int> = flowOf(documents.size)
 
+    override fun observeUncategorizedCount(): Flow<Int> =
+        flowOf(documents.count { it.categoryId == null })
+
     override suspend fun allLocalFileNames(): List<String> = documents.map { it.localFileName }
 }

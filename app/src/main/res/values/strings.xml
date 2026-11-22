@@ -60,9 +60,30 @@
     <string name="settings_line_spacing">行距</string>
     <string name="settings_pending">即將推出</string>
 
+    <!-- 分類 -->
+    <string name="category_title">分類</string>
+    <string name="category_empty_message">還沒有分類，點右上角的加號新增</string>
+    <string name="category_add">新增分類</string>
+    <string name="category_edit_title">編輯分類</string>
+    <string name="category_new_title">新增分類</string>
+    <string name="category_name_label">分類名稱</string>
+    <string name="category_name_hint">例如：技術筆記</string>
+    <string name="category_color_label">顏色</string>
+    <string name="category_delete_title">刪除分類？</string>
+    <string name="category_delete_message">此分類下的 %1$d 篇文章會回到「未分類」，文章本身不會被刪除。</string>
+    <string name="category_name_blank">名稱不能空白</string>
+    <string name="category_name_duplicate">已經有同名分類</string>
+    <string name="category_assign_title">指派分類</string>
+    <string name="category_documents_empty_title">這個分類還沒有文件</string>
+    <string name="category_documents_empty_message">在書庫長按文件即可指派分類</string>
+    <string name="document_count_short">%1$d 篇</string>
+    <string name="action_save">儲存</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_delete">刪除</string>
+    <string name="action_edit">編輯</string>
+    <string name="action_more">更多選項</string>
+
     <!-- 尚未實作的頁面 -->
     <string name="placeholder_tags_title">標籤</string>
     <string name="placeholder_tags_message">標籤管理會在後續階段加入</string>
-    <string name="placeholder_categories_title">分類</string>
-    <string name="placeholder_categories_message">分類管理會在後續階段加入</string>
 </resources>

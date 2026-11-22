@@ -53,6 +53,7 @@ class MainActivity : ComponentActivity() {
             FourSunflowerTheme(themeMode = themeMode) {
                 AppRoot(
                     documentRepository = graph.documentRepository,
+                    categoryRepository = graph.categoryRepository,
                     contentUriImporter = graph.contentUriImporter,
                     themeMode = themeMode,
                     incomingDocumentId = incomingDocumentId,

@@ -41,6 +41,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.pr1tea.foursunflower.R
+import dev.pr1tea.foursunflower.data.repository.CategoryRepository
 import dev.pr1tea.foursunflower.data.repository.DocumentRepository
 import dev.pr1tea.foursunflower.domain.model.Document
 import dev.pr1tea.foursunflower.domain.model.DocumentFilter
@@ -53,12 +54,14 @@ import dev.pr1tea.foursunflower.domain.model.DocumentFilter
 @Composable
 fun LibraryScreen(
     repository: DocumentRepository,
+    categoryRepository: CategoryRepository,
     onImportClick: () -> Unit,
     onOpenDocument: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf(LibraryFilter.All) }
+    var assignTarget by remember { mutableStateOf<Document?>(null) }
     val trimmedQuery = query.trim()
 
     val allDocuments by remember(trimmedQuery) {
@@ -146,7 +149,11 @@ fun LibraryScreen(
                         SectionTitle(text = stringResource(R.string.section_recent))
                     }
                     items(recentSection, key = { "recent-${it.id}" }) { document ->
-                        DocumentCard(document = document, onClick = { onOpenDocument(document.id) })
+                        DocumentCard(
+                            document = document,
+                            onClick = { onOpenDocument(document.id) },
+                            onLongClick = { assignTarget = document },
+                        )
                     }
                     if (remainingDocuments.isNotEmpty()) {
                         item(key = "all-title") {
@@ -156,10 +163,22 @@ fun LibraryScreen(
                 }
 
                 items(remainingDocuments, key = { it.id }) { document ->
-                    DocumentCard(document = document, onClick = { onOpenDocument(document.id) })
+                    DocumentCard(
+                        document = document,
+                        onClick = { onOpenDocument(document.id) },
+                        onLongClick = { assignTarget = document },
+                    )
                 }
             }
         }
+    }
+
+    assignTarget?.let { target ->
+        CategoryPickerSheet(
+            document = target,
+            categoryRepository = categoryRepository,
+            onDismiss = { assignTarget = null },
+        )
     }
 }
 

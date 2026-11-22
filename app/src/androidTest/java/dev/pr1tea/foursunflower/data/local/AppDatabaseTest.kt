@@ -82,6 +82,29 @@ class AppDatabaseTest {
     }
 
     @Test
+    fun duplicateCategoryNameIsRejected() = runBlocking {
+        database.categoryDao().insert(CategoryEntity(name = "技術", color = COLOR))
+
+        assertThrows(SQLiteConstraintException::class.java) {
+            runBlocking { database.categoryDao().insert(CategoryEntity(name = "技術", color = COLOR)) }
+        }
+    }
+
+    @Test
+    fun assigningCategoryMovesDocumentBetweenFilters() = runBlocking {
+        val categoryId = database.categoryDao().insert(CategoryEntity(name = "技術", color = COLOR))
+        val documentId = database.documentDao().insert(document("文件", "hash-move"))
+
+        database.documentDao().setCategory(documentId, categoryId)
+        assertEquals(1, database.documentDao().observeFiltered(categoryId, false, null, "").first().size)
+        assertEquals(0, database.documentDao().observeFiltered(null, true, null, "").first().size)
+
+        database.documentDao().setCategory(documentId, null)
+        assertEquals(1, database.documentDao().observeFiltered(null, true, null, "").first().size)
+        assertEquals(0, database.documentDao().observeFiltered(categoryId, false, null, "").first().size)
+    }
+
+    @Test
     fun deletingTagKeepsDocumentsAndRemovesLink() = runBlocking {
         val tagId = database.tagDao().insert(TagEntity(name = "教學", color = COLOR))
         val documentId = database.documentDao().insert(document("文件", "hash-b"))

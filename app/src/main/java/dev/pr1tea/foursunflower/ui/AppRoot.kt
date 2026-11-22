@@ -28,9 +28,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import dev.pr1tea.foursunflower.R
 import dev.pr1tea.foursunflower.data.files.ContentUriImporter
+import dev.pr1tea.foursunflower.data.repository.CategoryRepository
 import dev.pr1tea.foursunflower.data.repository.DocumentRepository
 import dev.pr1tea.foursunflower.domain.model.ImportResult
 import dev.pr1tea.foursunflower.domain.model.RejectReason
+import dev.pr1tea.foursunflower.ui.category.CategoryDocumentsScreen
+import dev.pr1tea.foursunflower.ui.category.CategoryScreen
 import dev.pr1tea.foursunflower.ui.library.LibraryScreen
 import dev.pr1tea.foursunflower.ui.placeholder.PlaceholderScreen
 import dev.pr1tea.foursunflower.ui.reader.ReaderRoute
@@ -57,6 +60,7 @@ enum class HomeTab {
 @Composable
 fun AppRoot(
     documentRepository: DocumentRepository,
+    categoryRepository: CategoryRepository,
     contentUriImporter: ContentUriImporter,
     themeMode: ThemeMode,
     incomingDocumentId: Long?,
@@ -65,6 +69,8 @@ fun AppRoot(
 ) {
     var openedDocumentId by rememberSaveable { mutableStateOf<Long?>(null) }
     var selectedTab by rememberSaveable { mutableStateOf(HomeTab.Library) }
+    var openedCategoryId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var categoryRouteOpen by rememberSaveable { mutableStateOf(false) }
 
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -128,6 +134,17 @@ fun AppRoot(
             )
         }
 
+        categoryRouteOpen -> {
+            BackHandler { categoryRouteOpen = false }
+            CategoryDocumentsScreen(
+                categoryId = openedCategoryId,
+                documentRepository = documentRepository,
+                categoryRepository = categoryRepository,
+                onOpenDocument = { openedDocumentId = it },
+                onBack = { categoryRouteOpen = false },
+            )
+        }
+
         else -> {
             BackHandler(enabled = selectedTab != HomeTab.Library) {
                 selectedTab = HomeTab.Library
@@ -152,6 +169,7 @@ fun AppRoot(
                     when (selectedTab) {
                         HomeTab.Library -> LibraryScreen(
                             repository = documentRepository,
+                            categoryRepository = categoryRepository,
                             onImportClick = { pickDocument.launch(arrayOf("*/*")) },
                             onOpenDocument = { openedDocumentId = it },
                         )
@@ -161,9 +179,12 @@ fun AppRoot(
                             message = stringResource(R.string.placeholder_tags_message),
                         )
 
-                        HomeTab.Categories -> PlaceholderScreen(
-                            title = stringResource(R.string.placeholder_categories_title),
-                            message = stringResource(R.string.placeholder_categories_message),
+                        HomeTab.Categories -> CategoryScreen(
+                            repository = categoryRepository,
+                            onOpenCategory = { categoryId ->
+                                openedCategoryId = categoryId
+                                categoryRouteOpen = true
+                            },
                         )
 
                         HomeTab.Settings -> SettingsScreen(

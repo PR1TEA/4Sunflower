@@ -89,6 +89,9 @@ interface DocumentDao {
     @Query("SELECT COUNT(*) FROM documents")
     fun observeCount(): Flow<Int>
 
+    @Query("SELECT COUNT(*) FROM documents WHERE categoryId IS NULL")
+    fun observeUncategorizedCount(): Flow<Int>
+
     /** 供啟動時掃描孤兒檔使用：資料庫登記的所有檔名。 */
     @Query("SELECT localFileName FROM documents")
     suspend fun allLocalFileNames(): List<String>
