@@ -79,9 +79,7 @@ class DocumentRepository(
         const val CHARACTERS_PER_MINUTE = 400.0
 
         val SAMPLE_SOURCES = listOf(
-            SampleSource("welcome", R.raw.sample_welcome),
-            SampleSource("reading", R.raw.sample_reading),
-            SampleSource("reference", R.raw.sample_reference),
+            SampleSource("tech-stack", R.raw.sample_tech_stack),
         )
     }
 }
