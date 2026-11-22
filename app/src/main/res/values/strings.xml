@@ -40,13 +40,13 @@
     <string name="import_rejected_unreadable">無法讀取這個檔案</string>
     <string name="import_rejected_storage">儲存檔案失敗</string>
     <string name="import_duplicate">這份文件已經在書庫中</string>
+    <string name="import_rejected_text_only">請分享檔案，而不是純文字</string>
 
     <!-- 閱讀 -->
     <string name="reader_loading">載入中……</string>
     <string name="reader_error">無法開啟這份文件</string>
     <string name="reading_minutes">%1$d 分鐘</string>
     <string name="untitled_document">未命名文件</string>
-    <string name="open_failed">無法開啟這個檔案</string>
 
     <!-- 設定 -->
     <string name="settings_title">設定</string>

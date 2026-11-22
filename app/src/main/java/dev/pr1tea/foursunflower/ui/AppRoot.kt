@@ -27,7 +27,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import dev.pr1tea.foursunflower.R
-import dev.pr1tea.foursunflower.data.IncomingDocument
 import dev.pr1tea.foursunflower.data.files.ContentUriImporter
 import dev.pr1tea.foursunflower.data.repository.DocumentRepository
 import dev.pr1tea.foursunflower.domain.model.ImportResult
@@ -35,7 +34,6 @@ import dev.pr1tea.foursunflower.domain.model.RejectReason
 import dev.pr1tea.foursunflower.ui.library.LibraryScreen
 import dev.pr1tea.foursunflower.ui.placeholder.PlaceholderScreen
 import dev.pr1tea.foursunflower.ui.reader.ReaderRoute
-import dev.pr1tea.foursunflower.ui.reader.ReaderScreen
 import dev.pr1tea.foursunflower.ui.settings.SettingsScreen
 import dev.pr1tea.foursunflower.ui.theme.ThemeMode
 import kotlinx.coroutines.launch
@@ -61,7 +59,7 @@ fun AppRoot(
     documentRepository: DocumentRepository,
     contentUriImporter: ContentUriImporter,
     themeMode: ThemeMode,
-    incomingDocument: IncomingDocument?,
+    incomingDocumentId: Long?,
     onIncomingDocumentClosed: () -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
 ) {
@@ -109,13 +107,14 @@ fun AppRoot(
     }
 
     val documentId = openedDocumentId
+    val externalDocumentId = incomingDocumentId
 
     when {
-        incomingDocument != null -> {
+        externalDocumentId != null -> {
             BackHandler { onIncomingDocumentClosed() }
-            ReaderScreen(
-                title = incomingDocument.title,
-                blocks = incomingDocument.blocks,
+            ReaderRoute(
+                documentId = externalDocumentId,
+                repository = documentRepository,
                 onBack = onIncomingDocumentClosed,
             )
         }

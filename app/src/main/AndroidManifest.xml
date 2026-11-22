@@ -47,48 +47,36 @@
 
             <!--
               第二組依副檔名比對：有些檔案管理員只會回報 text/plain 或
-              application/octet-stream，此時只能靠路徑結尾的 .md / .mdx 判斷。
+              application/octet-stream，此時只能靠路徑結尾的副檔名判斷。
+              pathPattern 是 Java 正規表示式（整串比對），因此用群組列出
+              .md / .markdown / .mdx 三種。網域字元類別「[.]」用來比對句點，
+              避免 AAPT 在編譯時吃掉跳脫用的反斜線。
             -->
             <intent-filter tools:ignore="AppLinkUrlError,IntentFilterUniqueDataAttributes">
                 <action android:name="android.intent.action.VIEW" />
 
                 <category android:name="android.intent.category.DEFAULT" />
+
                 <data
                     android:mimeType="text/plain"
-                    android:pathPattern=".*\\.md"
-                    android:scheme="content" />
-                <data
-                    android:mimeType="text/plain"
-                    android:pathPattern=".*\\.mdx"
+                    android:pathPattern=".*[.](md|markdown|mdx)"
                     android:scheme="content" />
                 <data
                     android:mimeType="application/octet-stream"
-                    android:pathPattern=".*\\.md"
-                    android:scheme="content" />
-                <data
-                    android:mimeType="application/octet-stream"
-                    android:pathPattern=".*\\.mdx"
+                    android:pathPattern=".*[.](md|markdown|mdx)"
                     android:scheme="content" />
                 <data
                     android:mimeType="text/plain"
-                    android:pathPattern=".*\\.md"
-                    android:scheme="file" />
-                <data
-                    android:mimeType="text/plain"
-                    android:pathPattern=".*\\.mdx"
+                    android:pathPattern=".*[.](md|markdown|mdx)"
                     android:scheme="file" />
                 <data
                     android:mimeType="application/octet-stream"
-                    android:pathPattern=".*\\.md"
-                    android:scheme="file" />
-                <data
-                    android:mimeType="application/octet-stream"
-                    android:pathPattern=".*\\.mdx"
+                    android:pathPattern=".*[.](md|markdown|mdx)"
                     android:scheme="file" />
             </intent-filter>
 
             <!--
-              分享 .md / .mdx 檔案時的分享面板。
+              分享 .md / .markdown / .mdx 檔案時的分享面板。
               text/plain 是必要的：多數 App 分享檔案時都用這個廣泛的型別，
               沒有它就不會出現在分享面板上。
             -->

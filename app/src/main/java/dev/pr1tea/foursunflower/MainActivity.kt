@@ -13,8 +13,9 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import dev.pr1tea.foursunflower.data.AppGraph
 import dev.pr1tea.foursunflower.data.AppPreferences
-import dev.pr1tea.foursunflower.data.IncomingDocument
-import dev.pr1tea.foursunflower.data.IntentDocumentReader
+import dev.pr1tea.foursunflower.data.files.IntentUris
+import dev.pr1tea.foursunflower.domain.model.ImportResult
+import dev.pr1tea.foursunflower.domain.model.RejectReason
 import dev.pr1tea.foursunflower.ui.AppRoot
 import dev.pr1tea.foursunflower.ui.theme.FourSunflowerTheme
 import kotlinx.coroutines.Dispatchers
@@ -23,24 +24,28 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
 
     private lateinit var preferences: AppPreferences
-    private lateinit var intentReader: IntentDocumentReader
     private lateinit var graph: AppGraph
 
-    private var incomingDocument by mutableStateOf<IncomingDocument?>(null)
+    /** 由外部開啟並匯入後，要直接顯示的文件。 */
+    private var incomingDocumentId by mutableStateOf<Long?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
         preferences = AppPreferences(this)
-        intentReader = IntentDocumentReader(this)
         graph = AppGraph.get(this)
+        incomingDocumentId = savedInstanceState?.getLong(STATE_INCOMING_DOCUMENT_ID)
+            ?.takeIf { it != NO_DOCUMENT_ID }
 
         lifecycleScope.launch(Dispatchers.IO) {
             graph.initialize()
         }
 
-        handleIncomingIntent(intent)
+        // 螢幕旋轉等重建時不再重跑一次匯入
+        if (savedInstanceState == null) {
+            handleIncomingIntent(intent)
+        }
 
         setContent {
             var themeMode by rememberSaveable { mutableStateOf(preferences.themeMode()) }
@@ -50,12 +55,8 @@ class MainActivity : ComponentActivity() {
                     documentRepository = graph.documentRepository,
                     contentUriImporter = graph.contentUriImporter,
                     themeMode = themeMode,
-                    incomingDocument = incomingDocument,
-                    onIncomingDocumentClosed = {
-                        incomingDocument = null
-                        // 清掉來源 Intent，避免旋轉螢幕後又重開同一份文件
-                        setIntent(Intent(Intent.ACTION_MAIN))
-                    },
+                    incomingDocumentId = incomingDocumentId,
+                    onIncomingDocumentClosed = { incomingDocumentId = null },
                     onThemeModeChange = { mode ->
                         themeMode = mode
                         preferences.setThemeMode(mode)
@@ -71,15 +72,64 @@ class MainActivity : ComponentActivity() {
         handleIncomingIntent(intent)
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        incomingDocumentId?.let { outState.putLong(STATE_INCOMING_DOCUMENT_ID, it) }
+    }
+
+    /**
+     * 處理 ACTION_VIEW / ACTION_SEND。
+     *
+     * URI 的讀取權限只在本次 Activity 存活期間有效，所以匯入必須**立刻**開始，
+     * 不能丟給 Worker 或延後處理。匯入完成後，即使來源 URI 失效，
+     * 書庫裡的副本仍然可以閱讀。
+     */
     private fun handleIncomingIntent(intent: Intent?) {
         if (intent == null) return
-        val document = intentReader.read(intent)
-        incomingDocument = document
+        if (intent.action != Intent.ACTION_VIEW && intent.action != Intent.ACTION_SEND) return
 
-        val isExternalRequest =
-            intent.action == Intent.ACTION_VIEW || intent.action == Intent.ACTION_SEND
-        if (document == null && isExternalRequest) {
-            Toast.makeText(this, R.string.open_failed, Toast.LENGTH_SHORT).show()
+        val uri = IntentUris.fileUri(intent)
+        if (uri == null) {
+            val message = if (IntentUris.hasSharedText(intent)) {
+                R.string.import_rejected_text_only
+            } else {
+                R.string.import_rejected_unreadable
+            }
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+            return
         }
+
+        // 已經拿到 URI，先把來源 Intent 換掉，避免重建時重複匯入
+        setIntent(Intent(Intent.ACTION_MAIN))
+
+        lifecycleScope.launch {
+            when (val result = graph.contentUriImporter.import(uri)) {
+                is ImportResult.Imported -> incomingDocumentId = result.documentId
+
+                is ImportResult.Duplicate -> {
+                    Toast.makeText(this@MainActivity, R.string.import_duplicate, Toast.LENGTH_SHORT).show()
+                    incomingDocumentId = result.documentId
+                }
+
+                is ImportResult.Rejected -> Toast.makeText(
+                    this@MainActivity,
+                    result.reason.messageRes(),
+                    Toast.LENGTH_LONG,
+                ).show()
+            }
+        }
+    }
+
+    private fun RejectReason.messageRes(): Int = when (this) {
+        RejectReason.UNSUPPORTED_TYPE -> R.string.import_rejected_type
+        RejectReason.TOO_LARGE -> R.string.import_rejected_too_large
+        RejectReason.EMPTY_FILE -> R.string.import_rejected_empty
+        RejectReason.UNREADABLE -> R.string.import_rejected_unreadable
+        RejectReason.STORAGE_FAILED -> R.string.import_rejected_storage
+    }
+
+    private companion object {
+        const val STATE_INCOMING_DOCUMENT_ID = "incoming_document_id"
+        const val NO_DOCUMENT_ID = -1L
     }
 }
