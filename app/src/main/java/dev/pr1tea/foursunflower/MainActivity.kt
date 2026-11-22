@@ -52,6 +52,8 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             var themeMode by rememberSaveable { mutableStateOf(preferences.themeMode()) }
+            var fontSize by rememberSaveable { mutableStateOf(preferences.fontSize()) }
+            var lineSpacing by rememberSaveable { mutableStateOf(preferences.lineSpacing()) }
 
             FourSunflowerTheme(themeMode = themeMode) {
                 AppRoot(
@@ -65,6 +67,20 @@ class MainActivity : ComponentActivity() {
                     onThemeModeChange = { mode ->
                         themeMode = mode
                         preferences.setThemeMode(mode)
+                    },
+                    fontSize = fontSize,
+                    onFontSizeChange = { size ->
+                        fontSize = size
+                        preferences.setFontSize(size)
+                    },
+                    lineSpacing = lineSpacing,
+                    onLineSpacingChange = { spacing ->
+                        lineSpacing = spacing
+                        preferences.setLineSpacing(spacing)
+                    },
+                    initialProgressOf = { documentId -> preferences.readingProgress(documentId) },
+                    onProgressChange = { documentId, index ->
+                        preferences.setReadingProgress(documentId, index)
                     },
                 )
             }

@@ -27,6 +27,8 @@ import androidx.compose.ui.unit.dp
 import dev.pr1tea.foursunflower.R
 import dev.pr1tea.foursunflower.data.repository.DocumentRepository
 import dev.pr1tea.foursunflower.domain.model.ReaderDocument
+import dev.pr1tea.foursunflower.domain.model.ReaderFontSize
+import dev.pr1tea.foursunflower.domain.model.ReaderLineSpacing
 
 /**
  * 由 documentId 載入內容，載入完成後交給 [ReaderScreen]。
@@ -39,6 +41,10 @@ fun ReaderRoute(
     repository: DocumentRepository,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    fontSize: ReaderFontSize = ReaderFontSize.Normal,
+    lineSpacing: ReaderLineSpacing = ReaderLineSpacing.Normal,
+    initialItemIndex: Int = 0,
+    onProgressChange: (Int) -> Unit = {},
 ) {
     var document by remember(documentId) { mutableStateOf<ReaderDocument?>(null) }
     var failed by remember(documentId) { mutableStateOf(false) }
@@ -56,6 +62,10 @@ fun ReaderRoute(
             blocks = current.blocks,
             onBack = onBack,
             modifier = modifier,
+            fontSize = fontSize,
+            lineSpacing = lineSpacing,
+            initialItemIndex = initialItemIndex,
+            onProgressChange = onProgressChange,
         )
 
         failed -> ReaderMessage(

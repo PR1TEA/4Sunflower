@@ -35,6 +35,8 @@ import dev.pr1tea.foursunflower.data.repository.CategoryRepository
 import dev.pr1tea.foursunflower.data.repository.DocumentRepository
 import dev.pr1tea.foursunflower.data.repository.TagRepository
 import dev.pr1tea.foursunflower.domain.model.ImportResult
+import dev.pr1tea.foursunflower.domain.model.ReaderFontSize
+import dev.pr1tea.foursunflower.domain.model.ReaderLineSpacing
 import dev.pr1tea.foursunflower.domain.model.RejectReason
 import dev.pr1tea.foursunflower.ui.category.CategoryDocumentsScreen
 import dev.pr1tea.foursunflower.ui.category.CategoryScreen
@@ -72,6 +74,12 @@ fun AppRoot(
     incomingDocumentId: Long?,
     onIncomingDocumentClosed: () -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
+    fontSize: ReaderFontSize,
+    onFontSizeChange: (ReaderFontSize) -> Unit,
+    lineSpacing: ReaderLineSpacing,
+    onLineSpacingChange: (ReaderLineSpacing) -> Unit,
+    initialProgressOf: (Long) -> Int,
+    onProgressChange: (Long, Int) -> Unit,
 ) {
     var openedDocumentId by rememberSaveable { mutableStateOf<Long?>(null) }
     var selectedTab by rememberSaveable { mutableStateOf(HomeTab.Library) }
@@ -131,6 +139,10 @@ fun AppRoot(
                 documentId = externalDocumentId,
                 repository = documentRepository,
                 onBack = onIncomingDocumentClosed,
+                fontSize = fontSize,
+                lineSpacing = lineSpacing,
+                initialItemIndex = initialProgressOf(externalDocumentId),
+                onProgressChange = { index -> onProgressChange(externalDocumentId, index) },
             )
         }
 
@@ -140,6 +152,10 @@ fun AppRoot(
                 documentId = documentId,
                 repository = documentRepository,
                 onBack = { openedDocumentId = null },
+                fontSize = fontSize,
+                lineSpacing = lineSpacing,
+                initialItemIndex = initialProgressOf(documentId),
+                onProgressChange = { index -> onProgressChange(documentId, index) },
             )
         }
 
@@ -215,6 +231,10 @@ fun AppRoot(
                         HomeTab.Settings -> SettingsScreen(
                             themeMode = themeMode,
                             onThemeModeChange = onThemeModeChange,
+                            fontSize = fontSize,
+                            onFontSizeChange = onFontSizeChange,
+                            lineSpacing = lineSpacing,
+                            onLineSpacingChange = onLineSpacingChange,
                         )
                     }
                 }

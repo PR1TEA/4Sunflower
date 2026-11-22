@@ -31,6 +31,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.pr1tea.foursunflower.R
+import dev.pr1tea.foursunflower.domain.model.ReaderFontSize
+import dev.pr1tea.foursunflower.domain.model.ReaderLineSpacing
 import dev.pr1tea.foursunflower.ui.theme.ThemeMode
 
 /**
@@ -45,6 +47,10 @@ fun SettingsScreen(
     onThemeModeChange: (ThemeMode) -> Unit,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
+    fontSize: ReaderFontSize = ReaderFontSize.Normal,
+    onFontSizeChange: (ReaderFontSize) -> Unit = {},
+    lineSpacing: ReaderLineSpacing = ReaderLineSpacing.Normal,
+    onLineSpacingChange: (ReaderLineSpacing) -> Unit = {},
 ) {
     Scaffold(
         modifier = modifier,
@@ -103,9 +109,49 @@ fun SettingsScreen(
             Spacer(modifier = Modifier.height(32.dp))
 
             SectionLabel(text = stringResource(R.string.settings_reading))
-            Spacer(modifier = Modifier.height(4.dp))
-            PendingRow(label = stringResource(R.string.settings_font_size))
-            PendingRow(label = stringResource(R.string.settings_line_spacing))
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = stringResource(R.string.settings_font_size),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                val options = ReaderFontSize.entries
+                options.forEachIndexed { index, option ->
+                    SegmentedButton(
+                        selected = option == fontSize,
+                        onClick = { onFontSizeChange(option) },
+                        shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
+                    ) {
+                        Text(text = stringResource(option.labelResource()))
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            Text(
+                text = stringResource(R.string.settings_line_spacing),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                val options = ReaderLineSpacing.entries
+                options.forEachIndexed { index, option ->
+                    SegmentedButton(
+                        selected = option == lineSpacing,
+                        onClick = { onLineSpacingChange(option) },
+                        shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
+                    ) {
+                        Text(text = stringResource(option.labelResource()))
+                    }
+                }
+            }
         }
     }
 }
@@ -119,32 +165,21 @@ private fun SectionLabel(text: String) {
     )
 }
 
-/** 尚未實作的設定項目：先佔位，讓設定頁的結構完整。 */
-@Composable
-private fun PendingRow(label: String) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = label,
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        Text(
-            text = stringResource(R.string.settings_pending),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-}
-
 private fun ThemeMode.labelResource(): Int = when (this) {
     ThemeMode.SYSTEM -> R.string.settings_theme_system
     ThemeMode.LIGHT -> R.string.settings_theme_light
     ThemeMode.DARK -> R.string.settings_theme_dark
+}
+
+private fun ReaderFontSize.labelResource(): Int = when (this) {
+    ReaderFontSize.Small -> R.string.settings_font_size_small
+    ReaderFontSize.Normal -> R.string.settings_font_size_normal
+    ReaderFontSize.Large -> R.string.settings_font_size_large
+    ReaderFontSize.ExtraLarge -> R.string.settings_font_size_xlarge
+}
+
+private fun ReaderLineSpacing.labelResource(): Int = when (this) {
+    ReaderLineSpacing.Compact -> R.string.settings_line_spacing_compact
+    ReaderLineSpacing.Normal -> R.string.settings_line_spacing_normal
+    ReaderLineSpacing.Relaxed -> R.string.settings_line_spacing_relaxed
 }
