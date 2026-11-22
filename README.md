@@ -31,6 +31,31 @@
 | compileSdk / targetSdk | 37 |
 | minSdk | 31 |
 
+## 測試
+
+```bash
+./gradlew :app:testDebugUnitTest          # JVM 單元測試，不需裝置
+./gradlew :app:connectedDebugAndroidTest  # instrumentation，需連接裝置
+```
+
+- **JVM 單元測試**：Markdown 解析、匯入規則、檔案儲存、時間格式、字級縮放、排序、目錄
+- **Instrumentation 測試**：Room DAO 行為、Repository 行為（分類／標籤／文件）、
+  外部 Intent 的 URI 抽取
+
+## Release 建置
+
+```bash
+./gradlew :app:assembleRelease
+# 產物為未簽章的 app-release-unsigned.apk
+```
+
+專案未內建 release 簽章設定；散布前請用自己的金鑰簽章：
+
+```bash
+apksigner sign --ks <your-keystore> --out app-release-signed.apk \
+  app/build/outputs/apk/release/app-release-unsigned.apk
+```
+
 ## 資料與隱私
 
 - 匯入的文件會複製到 App 私有的 `filesDir/library/`，檔名為內容的 SHA-256

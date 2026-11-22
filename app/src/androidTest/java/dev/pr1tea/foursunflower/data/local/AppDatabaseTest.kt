@@ -85,7 +85,7 @@ class AppDatabaseTest {
     }
 
     @Test
-    fun duplicateCategoryNameIsRejected() = runBlocking {
+    fun duplicateCategoryNameIsRejected() = runBlocking<Unit> {
         database.categoryDao().insert(CategoryEntity(name = "技術", color = COLOR))
 
         assertThrows(SQLiteConstraintException::class.java) {
