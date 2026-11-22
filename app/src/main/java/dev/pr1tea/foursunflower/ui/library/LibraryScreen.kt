@@ -20,6 +20,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -49,6 +51,7 @@ import dev.pr1tea.foursunflower.data.repository.DocumentRepository
 import dev.pr1tea.foursunflower.data.repository.TagRepository
 import dev.pr1tea.foursunflower.domain.model.Document
 import dev.pr1tea.foursunflower.domain.model.DocumentFilter
+import dev.pr1tea.foursunflower.domain.model.DocumentSort
 import dev.pr1tea.foursunflower.ui.common.TagFilterRow
 
 /**
@@ -69,25 +72,29 @@ fun LibraryScreen(
     var filter by rememberSaveable { mutableStateOf(LibraryFilter.All) }
     var selectedTagId by rememberSaveable { mutableStateOf<Long?>(null) }
     var actionsDocumentId by remember { mutableStateOf<Long?>(null) }
+    var sort by rememberSaveable { mutableStateOf(DocumentSort.Recent) }
+    var sortMenuVisible by remember { mutableStateOf(false) }
     val trimmedQuery = query.trim()
 
     val tags by remember {
         tagRepository.observeTags()
     }.collectAsState(initial = emptyList())
 
-    val allDocuments by remember(trimmedQuery, selectedTagId) {
+    val allDocuments by remember(trimmedQuery, selectedTagId, sort) {
         repository.observeDocuments(
             DocumentFilter(query = trimmedQuery, tagId = selectedTagId),
+            sort,
         )
     }.collectAsState(initial = emptyList())
 
-    val uncategorizedDocuments by remember(trimmedQuery, selectedTagId) {
+    val uncategorizedDocuments by remember(trimmedQuery, selectedTagId, sort) {
         repository.observeDocuments(
             DocumentFilter(
                 query = trimmedQuery,
                 tagId = selectedTagId,
                 uncategorizedOnly = true,
             ),
+            sort,
         )
     }.collectAsState(initial = emptyList())
 
@@ -144,6 +151,41 @@ fun LibraryScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+
+            Box {
+                IconButton(onClick = { sortMenuVisible = true }) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_sort),
+                        contentDescription = stringResource(R.string.sort_label),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                DropdownMenu(
+                    expanded = sortMenuVisible,
+                    onDismissRequest = { sortMenuVisible = false },
+                ) {
+                    DocumentSort.entries.forEach { option ->
+                        DropdownMenuItem(
+                            text = { Text(text = stringResource(option.labelRes())) },
+                            leadingIcon = if (option == sort) {
+                                {
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_check),
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
+                            } else {
+                                null
+                            },
+                            onClick = {
+                                sort = option
+                                sortMenuVisible = false
+                            },
+                        )
+                    }
+                }
+            }
         }
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -357,6 +399,13 @@ private fun EmptyState(title: String, message: String) {
             )
         }
     }
+}
+
+@StringRes
+private fun DocumentSort.labelRes(): Int = when (this) {
+    DocumentSort.Recent -> R.string.sort_recent
+    DocumentSort.Imported -> R.string.sort_imported
+    DocumentSort.Title -> R.string.sort_title
 }
 
 private fun emptyTitleRes(filter: LibraryFilter, query: String): Int = when {

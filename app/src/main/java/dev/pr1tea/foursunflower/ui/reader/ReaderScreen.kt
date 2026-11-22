@@ -3,6 +3,13 @@
 
 package dev.pr1tea.foursunflower.ui.reader
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -10,22 +17,29 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import dev.pr1tea.foursunflower.R
 import dev.pr1tea.foursunflower.domain.model.ReaderFontSize
 import dev.pr1tea.foursunflower.domain.model.ReaderLineSpacing
 import dev.pr1tea.foursunflower.markdown.model.Block
+import kotlinx.coroutines.launch
 
 /**
  * 閱讀畫面。
@@ -52,6 +66,10 @@ fun ReaderScreen(
     LaunchedEffect(listState) {
         snapshotFlow { listState.firstVisibleItemIndex }.collect(onProgressChange)
     }
+
+    val toc = remember(blocks) { blocks.tableOfContents() }
+    var showToc by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
     val baseTypography = MaterialTheme.typography
     val readerTypography = remember(baseTypography, fontSize, lineSpacing) {
@@ -81,6 +99,17 @@ fun ReaderScreen(
                         )
                     }
                 },
+                actions = {
+                    if (toc.isNotEmpty()) {
+                        IconButton(onClick = { showToc = true }) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_toc),
+                                contentDescription = stringResource(R.string.reader_toc),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background,
                     titleContentColor = MaterialTheme.colorScheme.onBackground,
@@ -100,6 +129,47 @@ fun ReaderScreen(
                     .padding(innerPadding),
                 listState = listState,
             )
+        }
+    }
+
+    if (showToc) {
+        ModalBottomSheet(onDismissRequest = { showToc = false }) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 32.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.reader_toc),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                toc.forEach { entry ->
+                    Text(
+                        text = entry.title,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                showToc = false
+                                scope.launch { listState.animateScrollToItem(entry.index) }
+                            }
+                            .padding(
+                                start = ((entry.level - 1) * 12).dp,
+                                top = 10.dp,
+                                bottom = 10.dp,
+                            ),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
         }
     }
 }

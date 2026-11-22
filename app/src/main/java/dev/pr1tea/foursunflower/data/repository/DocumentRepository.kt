@@ -8,7 +8,9 @@ import dev.pr1tea.foursunflower.data.local.dao.DocumentDao
 import dev.pr1tea.foursunflower.data.local.toDomain
 import dev.pr1tea.foursunflower.domain.model.Document
 import dev.pr1tea.foursunflower.domain.model.DocumentFilter
+import dev.pr1tea.foursunflower.domain.model.DocumentSort
 import dev.pr1tea.foursunflower.domain.model.ReaderDocument
+import dev.pr1tea.foursunflower.domain.model.sortDocuments
 import dev.pr1tea.foursunflower.markdown.DefaultMarkdownParser
 import dev.pr1tea.foursunflower.markdown.MarkdownParser
 import kotlinx.coroutines.flow.Flow
@@ -27,7 +29,10 @@ class DocumentRepository(
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
 
-    fun observeDocuments(filter: DocumentFilter): Flow<List<Document>> =
+    fun observeDocuments(
+        filter: DocumentFilter,
+        sort: DocumentSort = DocumentSort.Recent,
+    ): Flow<List<Document>> =
         documentDao
             .observeFiltered(
                 categoryId = filter.categoryId,
@@ -35,7 +40,7 @@ class DocumentRepository(
                 tagId = filter.tagId,
                 query = filter.query,
             )
-            .map { rows -> rows.map { it.toDomain() } }
+            .map { rows -> sortDocuments(rows.map { it.toDomain() }, sort) }
 
     fun observeDocument(documentId: Long): Flow<Document?> =
         documentDao.observeById(documentId).map { it?.toDomain() }

@@ -119,4 +119,11 @@
     <string name="document_delete_title">刪除文件？</string>
     <string name="document_delete_message">書庫中的這份副本會被刪除，你原本的檔案不受影響。</string>
 
+    <!-- 排序與目錄 -->
+    <string name="sort_label">排序方式</string>
+    <string name="sort_recent">最近閱讀</string>
+    <string name="sort_imported">最近匯入</string>
+    <string name="sort_title">標題</string>
+    <string name="reader_toc">目錄</string>
+
 </resources>
