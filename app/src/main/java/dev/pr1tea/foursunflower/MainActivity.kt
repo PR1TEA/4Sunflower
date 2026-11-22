@@ -51,8 +51,7 @@ class MainActivity : ComponentActivity() {
 
         preferences = AppPreferences(this)
         graph = AppGraph.get(this)
-        incomingDocumentId = savedInstanceState?.getLong(STATE_INCOMING_DOCUMENT_ID)
-            ?.takeIf { it != NO_DOCUMENT_ID }
+        incomingDocumentId = readIncomingDocumentId(savedInstanceState)
 
         lifecycleScope.launch(Dispatchers.IO) {
             graph.initialize()
@@ -114,7 +113,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        incomingDocumentId?.let { outState.putLong(STATE_INCOMING_DOCUMENT_ID, it) }
+        outState.putIncomingDocumentId(incomingDocumentId)
     }
 
     /**
@@ -166,10 +165,5 @@ class MainActivity : ComponentActivity() {
         RejectReason.EMPTY_FILE -> R.string.import_rejected_empty
         RejectReason.UNREADABLE -> R.string.import_rejected_unreadable
         RejectReason.STORAGE_FAILED -> R.string.import_rejected_storage
-    }
-
-    private companion object {
-        const val STATE_INCOMING_DOCUMENT_ID = "incoming_document_id"
-        const val NO_DOCUMENT_ID = -1L
     }
 }
