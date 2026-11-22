@@ -2,4 +2,6 @@
 <resources>
     <!-- 啟動視窗底色，與 Compose 主題的 background 一致，避免進場時白閃 -->
     <color name="window_background">#FFFDF9F0</color>
+    <!-- Launcher icon 背景色（Adaptive Icon 的背景圖層） -->
+    <color name="ic_launcher_background">#FFF3E9D8</color>
 </resources>

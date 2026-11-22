@@ -33,6 +33,15 @@
 | compileSdk / targetSdk | 37 |
 | minSdk | 31 |
 
+## App 圖示
+
+- **Adaptive Icon**：背景為純色 `#F3E9D8`，前景是透明背景的深棕色 `Md` 字樣，
+  字樣寬度約 60% 的 108dp 畫布，位於 72dp 安全區內
+- **Legacy Icon**：各密度 PNG，方形版本有圓角、圓形版本使用圓形遮罩
+- **Android 13 主題化圖示**：提供 monochrome 圖層
+- 圖示由 `tools/generate_launcher_icons.py` 從 `design/app-icon-mark.png` 產生，
+  原始設計稿不會被修改
+
 ## 測試
 
 ```bash
