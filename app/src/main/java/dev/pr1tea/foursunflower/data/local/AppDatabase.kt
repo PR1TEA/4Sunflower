@@ -1,0 +1,49 @@
+package dev.pr1tea.foursunflower.data.local
+
+import android.content.Context
+import androidx.room.Database
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import dev.pr1tea.foursunflower.data.local.dao.CategoryDao
+import dev.pr1tea.foursunflower.data.local.dao.DocumentDao
+import dev.pr1tea.foursunflower.data.local.dao.TagDao
+import dev.pr1tea.foursunflower.data.local.entity.CategoryEntity
+import dev.pr1tea.foursunflower.data.local.entity.DocumentEntity
+import dev.pr1tea.foursunflower.data.local.entity.DocumentTagCrossRef
+import dev.pr1tea.foursunflower.data.local.entity.TagEntity
+
+/**
+ * 4Sunflower 的本機資料庫。
+ *
+ * schema 會匯出到 `app/schemas/`（見 `app/build.gradle.kts` 的 ksp 設定），
+ * 之後每次改動 schema 都要遞增版本並撰寫 migration。
+ */
+@Database(
+    entities = [
+        DocumentEntity::class,
+        CategoryEntity::class,
+        TagEntity::class,
+        DocumentTagCrossRef::class,
+    ],
+    version = 1,
+    exportSchema = true,
+)
+abstract class AppDatabase : RoomDatabase() {
+
+    abstract fun documentDao(): DocumentDao
+
+    abstract fun categoryDao(): CategoryDao
+
+    abstract fun tagDao(): TagDao
+
+    companion object {
+        const val DATABASE_NAME = "foursunflower.db"
+
+        fun build(context: Context): AppDatabase =
+            Room.databaseBuilder(
+                context.applicationContext,
+                AppDatabase::class.java,
+                DATABASE_NAME,
+            ).build()
+    }
+}
