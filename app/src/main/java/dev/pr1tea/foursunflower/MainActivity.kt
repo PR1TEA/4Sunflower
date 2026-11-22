@@ -4,6 +4,7 @@
 package dev.pr1tea.foursunflower
 
 import android.content.Context
+import android.net.Uri
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
@@ -17,6 +18,10 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import dev.pr1tea.foursunflower.data.AppGraph
 import dev.pr1tea.foursunflower.data.AppPreferences
+import dev.pr1tea.foursunflower.data.backup.BackupResult
+import dev.pr1tea.foursunflower.data.backup.FailureReason
+import dev.pr1tea.foursunflower.data.backup.LibraryBackupManager
+import dev.pr1tea.foursunflower.data.local.AppDatabase
 import dev.pr1tea.foursunflower.data.files.IntentUris
 import dev.pr1tea.foursunflower.domain.model.AppLanguage
 import dev.pr1tea.foursunflower.domain.model.ImportResult
@@ -25,12 +30,14 @@ import dev.pr1tea.foursunflower.ui.AppRoot
 import dev.pr1tea.foursunflower.ui.common.withAppLanguage
 import dev.pr1tea.foursunflower.ui.theme.FourSunflowerTheme
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
     private lateinit var preferences: AppPreferences
     private lateinit var graph: AppGraph
+    private lateinit var backupManager: LibraryBackupManager
 
     /** 由外部開啟並匯入後，要直接顯示的文件。 */
     private var incomingDocumentId by mutableStateOf<Long?>(null)
@@ -51,6 +58,12 @@ class MainActivity : ComponentActivity() {
 
         preferences = AppPreferences(this)
         graph = AppGraph.get(this)
+        backupManager = LibraryBackupManager(
+            context = this,
+            database = graph.database,
+            databaseFile = getDatabasePath(AppDatabase.DATABASE_NAME),
+            storage = graph.storage,
+        )
         incomingDocumentId = readIncomingDocumentId(savedInstanceState)
 
         lifecycleScope.launch(Dispatchers.IO) {
@@ -100,6 +113,8 @@ class MainActivity : ComponentActivity() {
                         // 重新建立 Activity，讓 attachBaseContext 套用新的 locale
                         recreate()
                     },
+                    onExportBackup = ::exportBackup,
+                    onImportBackup = ::importBackup,
                 )
             }
         }
@@ -123,6 +138,46 @@ class MainActivity : ComponentActivity() {
      * 不能丟給 Worker 或延後處理。匯入完成後，即使來源 URI 失效，
      * 書庫裡的副本仍然可以閱讀。
      */
+    private fun exportBackup(uri: Uri) {
+        lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    contentResolver.openOutputStream(uri)?.use { backupManager.export(it) }
+                }.getOrNull() ?: BackupResult.Failure(FailureReason.IO)
+            }
+            val message = when (result) {
+                BackupResult.Success -> R.string.backup_export_success
+                is BackupResult.Failure -> R.string.backup_export_failed
+            }
+            Toast.makeText(this@MainActivity, message, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun importBackup(uri: Uri) {
+        lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    contentResolver.openInputStream(uri)?.use { backupManager.restore(it) }
+                }.getOrNull() ?: BackupResult.Failure(FailureReason.IO)
+            }
+
+            if (result is BackupResult.Success) {
+                Toast.makeText(this@MainActivity, R.string.backup_import_success, Toast.LENGTH_LONG).show()
+                // 資料庫檔案已被替換，重建容器與 Activity
+                AppGraph.reset()
+                recreate()
+            } else {
+                val reason = (result as? BackupResult.Failure)?.reason
+                val message = if (reason == FailureReason.UNSUPPORTED_VERSION) {
+                    R.string.backup_import_incompatible
+                } else {
+                    R.string.backup_import_failed
+                }
+                Toast.makeText(this@MainActivity, message, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
     private fun handleIncomingIntent(intent: Intent?) {
         if (intent == null) return
         if (intent.action != Intent.ACTION_VIEW && intent.action != Intent.ACTION_SEND) return

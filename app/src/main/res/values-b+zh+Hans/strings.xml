@@ -138,4 +138,18 @@
     <string name="about_trademark_notice">Android、Google Play 与 Google Play 标志是 Google LLC 的商标。本应用与 Google 无隶属关系，也未经 Google 认可或赞助。</string>
     <string name="about_third_party_notice">本应用使用 AndroidX、Jetpack Compose 与 Room（版权归 The Android Open Source Project 所有，Apache License 2.0），以及 Kotlin（版权归 JetBrains 所有，Apache License 2.0）。</string>
 
+    <!-- 备份 -->
+    <string name="settings_backup">备份</string>
+    <string name="backup_hint">包含所有文章、分类与标签</string>
+    <string name="backup_export">导出书库</string>
+    <string name="backup_import">导入备份</string>
+    <string name="backup_import_confirm_title">导入备份？</string>
+    <string name="backup_import_confirm_message">当前书库会被备份内容取代。</string>
+    <string name="backup_export_success">已导出备份</string>
+    <string name="backup_export_failed">导出失败</string>
+    <string name="backup_import_success">已还原备份</string>
+    <string name="backup_import_failed">导入失败，文件可能已损坏。</string>
+    <string name="backup_import_incompatible">这份备份由不兼容的版本建立。</string>
+
+    <string name="action_continue">确定</string>
 </resources>

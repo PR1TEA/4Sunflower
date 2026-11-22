@@ -14,13 +14,18 @@ android {
         applicationId = "dev.pr1tea.foursunflower"
         minSdk = 31
         targetSdk = 37
-        versionCode = 1
+        versionCode = 2
         versionName = "0.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
+        debug {
+            // 與 release 使用不同 applicationId，兩者可同時安裝，
+            // 測試 debug 版本時不會覆蓋或誤刪正式版的書庫資料
+            applicationIdSuffix = ".debug"
+        }
         release {
             optimization {
                 enable = true

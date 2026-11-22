@@ -138,4 +138,18 @@
     <string name="about_trademark_notice">Android、Google Play、Google Play ロゴは Google LLC の商標です。本アプリは Google と提携しておらず、Google による承認・後援も受けていません。</string>
     <string name="about_third_party_notice">本アプリは AndroidX、Jetpack Compose、Room（著作権 The Android Open Source Project、Apache License 2.0）と Kotlin（著作権 JetBrains、Apache License 2.0）を使用しています。</string>
 
+    <!-- バックアップ -->
+    <string name="settings_backup">バックアップ</string>
+    <string name="backup_hint">すべてのドキュメント・カテゴリ・タグを含みます</string>
+    <string name="backup_export">ライブラリを書き出す</string>
+    <string name="backup_import">バックアップを読み込む</string>
+    <string name="backup_import_confirm_title">バックアップを読み込みますか？</string>
+    <string name="backup_import_confirm_message">現在のライブラリはバックアップの内容に置き換わります。</string>
+    <string name="backup_export_success">バックアップを書き出しました</string>
+    <string name="backup_export_failed">書き出しに失敗しました</string>
+    <string name="backup_import_success">バックアップを復元しました</string>
+    <string name="backup_import_failed">読み込みに失敗しました。ファイルが壊れている可能性があります。</string>
+    <string name="backup_import_incompatible">このバックアップは互換性のないバージョンで作成されています。</string>
+
+    <string name="action_continue">続行</string>
 </resources>

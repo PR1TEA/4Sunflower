@@ -42,6 +42,9 @@ abstract class AppDatabase : RoomDatabase() {
     companion object {
         const val DATABASE_NAME = "foursunflower.db"
 
+        /** 目前的 schema 版本，備份還原時用來確認相容性。 */
+        const val VERSION = 1
+
         fun build(context: Context): AppDatabase =
             Room.databaseBuilder(
                 context.applicationContext,

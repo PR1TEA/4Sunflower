@@ -63,9 +63,19 @@ class AppGraph private constructor(context: Context) {
         }
     }
 
+    /** 還原備份前需要關閉資料庫才能替換檔案。 */
+    fun close() {
+        database.close()
+    }
+
     companion object {
         @Volatile
         private var instance: AppGraph? = null
+
+        /** 還原備份後呼叫，下次 [get] 會以新的資料庫檔案重新建立。 */
+        fun reset() {
+            instance = null
+        }
 
         fun get(context: Context): AppGraph =
             instance ?: synchronized(this) {

@@ -3,9 +3,13 @@
 
 package dev.pr1tea.foursunflower.ui.settings
 
+import android.net.Uri
+
 import android.content.pm.PackageManager
 import android.os.Build
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -50,6 +54,9 @@ import dev.pr1tea.foursunflower.domain.model.AppLanguage
 import dev.pr1tea.foursunflower.domain.model.ReaderFontSize
 import dev.pr1tea.foursunflower.domain.model.ReaderLineSpacing
 import dev.pr1tea.foursunflower.ui.theme.ThemeMode
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
  * 設定畫面：外觀、語言、閱讀。
@@ -69,8 +76,19 @@ fun SettingsScreen(
     onLineSpacingChange: (ReaderLineSpacing) -> Unit = {},
     appLanguage: AppLanguage = AppLanguage.System,
     onAppLanguageChange: (AppLanguage) -> Unit = {},
+    onExportBackup: (Uri) -> Unit = {},
+    onImportBackup: (Uri) -> Unit = {},
 ) {
     var languageDialogVisible by remember { mutableStateOf(false) }
+    var importConfirmVisible by remember { mutableStateOf(false) }
+
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/zip"),
+    ) { uri -> if (uri != null) onExportBackup(uri) }
+
+    val importLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri -> if (uri != null) onImportBackup(uri) }
 
     val context = LocalContext.current
     val versionName = remember {
@@ -226,6 +244,32 @@ fun SettingsScreen(
 
             Spacer(modifier = Modifier.height(28.dp))
 
+            SectionLabel(text = stringResource(R.string.settings_backup))
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = stringResource(R.string.backup_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+
+            ActionRow(
+                label = stringResource(R.string.backup_export),
+                onClick = {
+                    val stamp = SimpleDateFormat("yyyyMMdd-HHmm", Locale.ROOT).format(Date())
+                    exportLauncher.launch("4Sunflower-backup-$stamp.zip")
+                },
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            ActionRow(
+                label = stringResource(R.string.backup_import),
+                onClick = { importConfirmVisible = true },
+            )
+
+            Spacer(modifier = Modifier.height(28.dp))
+
             SectionLabel(text = stringResource(R.string.settings_about))
             Spacer(modifier = Modifier.height(8.dp))
 
@@ -270,6 +314,29 @@ fun SettingsScreen(
         }
     }
 
+    if (importConfirmVisible) {
+        AlertDialog(
+            onDismissRequest = { importConfirmVisible = false },
+            title = { Text(text = stringResource(R.string.backup_import_confirm_title)) },
+            text = { Text(text = stringResource(R.string.backup_import_confirm_message)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        importConfirmVisible = false
+                        importLauncher.launch(arrayOf("application/zip", "application/octet-stream"))
+                    },
+                ) {
+                    Text(text = stringResource(R.string.action_continue))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { importConfirmVisible = false }) {
+                    Text(text = stringResource(R.string.action_cancel))
+                }
+            },
+        )
+    }
+
     if (languageDialogVisible) {
         AlertDialog(
             onDismissRequest = { languageDialogVisible = false },
@@ -304,6 +371,33 @@ fun SettingsScreen(
                 }
             },
         )
+    }
+}
+
+@Composable
+private fun ActionRow(label: String, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = label,
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Icon(
+                painter = painterResource(R.drawable.ic_chevron_down),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 

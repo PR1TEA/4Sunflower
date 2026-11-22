@@ -149,4 +149,18 @@
     <string name="about_copyright" translatable="false">© 2026 PR1TEA</string>
     <string name="about_license_value" translatable="false">GNU GPL v3.0</string>
 
+    <!-- Backup -->
+    <string name="settings_backup">Backup</string>
+    <string name="backup_hint">Includes all documents, categories and tags</string>
+    <string name="backup_export">Export library</string>
+    <string name="backup_import">Import backup</string>
+    <string name="backup_import_confirm_title">Import backup?</string>
+    <string name="backup_import_confirm_message">Your current library will be replaced by the contents of the backup.</string>
+    <string name="backup_export_success">Backup exported</string>
+    <string name="backup_export_failed">Export failed</string>
+    <string name="backup_import_success">Backup restored</string>
+    <string name="backup_import_failed">Import failed. The file may be corrupted.</string>
+    <string name="backup_import_incompatible">This backup was created by an incompatible version.</string>
+
+    <string name="action_continue">Continue</string>
 </resources>

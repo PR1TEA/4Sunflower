@@ -3,6 +3,8 @@
 
 package dev.pr1tea.foursunflower.ui
 
+import android.net.Uri
+
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -84,6 +86,8 @@ fun AppRoot(
     onProgressChange: (Long, Int) -> Unit,
     appLanguage: AppLanguage,
     onAppLanguageChange: (AppLanguage) -> Unit,
+    onExportBackup: (Uri) -> Unit,
+    onImportBackup: (Uri) -> Unit,
 ) {
     var openedDocumentId by rememberSaveable { mutableStateOf<Long?>(null) }
     var selectedTab by rememberSaveable { mutableStateOf(HomeTab.Library) }
@@ -243,6 +247,8 @@ fun AppRoot(
                             onLineSpacingChange = onLineSpacingChange,
                             appLanguage = appLanguage,
                             onAppLanguageChange = onAppLanguageChange,
+                            onExportBackup = onExportBackup,
+                            onImportBackup = onImportBackup,
                         )
                     }
                 }
