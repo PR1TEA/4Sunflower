@@ -19,3 +19,15 @@ local.properties
 
 # 發行簽章金鑰（絕不進版控）
 /.keystore/
+
+# Android local configuration
+local.properties
+
+# Release signing keys
+.keystore/
+*.jks
+*.keystore
+*.p12
+
+# Private keys
+*.pem
