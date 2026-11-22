@@ -8,6 +8,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -23,6 +26,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -65,6 +70,7 @@ fun DocumentActionsSheet(
 
     val scope = rememberCoroutineScope()
     val current = document
+    var deleteConfirmVisible by remember { mutableStateOf(false) }
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
@@ -129,7 +135,49 @@ fun DocumentActionsSheet(
                     )
                 }
             }
+
+            Spacer(modifier = Modifier.height(20.dp))
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+            TextButton(
+                onClick = { deleteConfirmVisible = true },
+                modifier = Modifier.padding(top = 4.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.document_delete),
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
         }
+    }
+
+    if (deleteConfirmVisible) {
+        AlertDialog(
+            onDismissRequest = { deleteConfirmVisible = false },
+            title = { Text(text = stringResource(R.string.document_delete_title)) },
+            text = { Text(text = stringResource(R.string.document_delete_message)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        deleteConfirmVisible = false
+                        scope.launch {
+                            documentRepository.deleteDocument(documentId)
+                            onDismiss()
+                        }
+                    },
+                ) {
+                    Text(
+                        text = stringResource(R.string.action_delete),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { deleteConfirmVisible = false }) {
+                    Text(text = stringResource(R.string.action_cancel))
+                }
+            },
+        )
     }
 }
 

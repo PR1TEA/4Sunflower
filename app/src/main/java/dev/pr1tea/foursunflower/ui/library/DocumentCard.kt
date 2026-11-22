@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.pr1tea.foursunflower.R
 import dev.pr1tea.foursunflower.domain.model.Document
+import dev.pr1tea.foursunflower.ui.common.relativeTimeLabel
 
 /**
  * 書庫中的文件卡片：標題、分類（含色點）、標籤。
@@ -58,6 +59,19 @@ fun DocumentCard(
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 CategoryLabel(document = document, modifier = Modifier.weight(1f))
+
+                document.lastOpenedAt?.let { timestamp ->
+                    Text(
+                        text = relativeTimeLabel(timestamp),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                    )
+                }
+            }
+
+            if (document.tags.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(6.dp))
                 TagsLabel(document = document)
             }
         }

@@ -102,4 +102,15 @@
     <string name="document_actions_tags">標籤</string>
     <string name="document_actions_no_tags">還沒有建立標籤，請先到「標籤」頁新增</string>
 
+    <!-- 相對時間 -->
+    <string name="time_just_now">剛剛</string>
+    <string name="time_minutes_ago">%1$d 分鐘前</string>
+    <string name="time_hours_ago">%1$d 小時前</string>
+    <string name="time_days_ago">%1$d 天前</string>
+
+    <!-- 刪除文件 -->
+    <string name="document_delete">刪除文件</string>
+    <string name="document_delete_title">刪除文件？</string>
+    <string name="document_delete_message">書庫中的這份副本會被刪除，你原本的檔案不受影響。</string>
+
 </resources>

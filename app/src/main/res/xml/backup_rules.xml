@@ -1,13 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?><!--
-   Sample backup rules file; uncomment and customize as necessary.
-   See https://developer.android.com/guide/topics/data/autobackup
-   for details.
-   Note: This file is ignored for devices older than API 31
-   See https://developer.android.com/about/versions/12/backup-restore
+   備份規則（Android 12 以前）。
+
+   4Sunflower 的文件庫是私人的：資料庫與 files/library 底下的文件副本
+   都不列入備份，避免私人內容被上傳到雲端或在換機時被搬走。
+   主題等小型設定仍可備份。
 -->
 <full-backup-content>
-    <!--
-   <include domain="sharedpref" path="."/>
-   <exclude domain="sharedpref" path="device.xml"/>
--->
+    <exclude domain="file" path="library/" />
+    <exclude domain="database" path="." />
 </full-backup-content>
