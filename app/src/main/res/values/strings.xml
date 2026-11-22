@@ -1,3 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">4Sunflower</string>
+
+    <!-- 通用動作 -->
+    <string name="action_back">返回</string>
+    <string name="action_settings">設定</string>
+
+    <!-- 書庫 -->
+    <string name="library_section">我的書庫</string>
+    <string name="reading_minutes">%1$d 分鐘</string>
+    <string name="untitled_document">未命名文件</string>
+
+    <!-- 設定 -->
+    <string name="settings_title">設定</string>
+    <string name="settings_appearance">外觀</string>
+    <string name="settings_appearance_hint">選擇 App 的顯示方式</string>
+    <string name="settings_theme_system">跟隨系統</string>
+    <string name="settings_theme_light">淺色</string>
+    <string name="settings_theme_dark">深色</string>
+    <string name="settings_reading">閱讀</string>
+    <string name="settings_font_size">字級</string>
+    <string name="settings_line_spacing">行距</string>
+    <string name="settings_pending">即將推出</string>
 </resources>
