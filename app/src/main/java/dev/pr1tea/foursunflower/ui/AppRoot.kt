@@ -104,6 +104,7 @@ fun AppRoot(
 
     val messageDuplicate = stringResource(R.string.import_duplicate)
     val messageUnsupported = stringResource(R.string.import_rejected_type)
+    val messageInvalidArticle = stringResource(R.string.import_invalid_article)
     val messageTooLarge = stringResource(R.string.import_rejected_too_large)
     val messageEmpty = stringResource(R.string.import_rejected_empty)
     val messageUnreadable = stringResource(R.string.import_rejected_unreadable)
@@ -126,6 +127,7 @@ fun AppRoot(
                     is ImportResult.Rejected -> {
                         val message = when (result.reason) {
                             RejectReason.UNSUPPORTED_TYPE -> messageUnsupported
+                            RejectReason.INVALID_ARTICLE -> messageInvalidArticle
                             RejectReason.TOO_LARGE -> messageTooLarge
                             RejectReason.EMPTY_FILE -> messageEmpty
                             RejectReason.UNREADABLE -> messageUnreadable

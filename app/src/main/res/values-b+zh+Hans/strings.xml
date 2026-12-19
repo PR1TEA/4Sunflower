@@ -25,15 +25,16 @@
     <string name="section_all">全部文件</string>
     <string name="uncategorized">未分类</string>
     <string name="empty_library_title">书库还是空的</string>
-    <string name="empty_library_message">点右上角的加号导入 Markdown 文件</string>
+    <string name="empty_library_message">点 + 导入 Markdown 文件或文章 ZIP 包</string>
     <string name="empty_search_title">找不到符合条件的文件</string>
     <string name="empty_search_message">换个关键词试试看</string>
     <string name="empty_filter_title">这里还没有文件</string>
     <string name="empty_filter_message">导入新文件或切换其他筛选条件</string>
 
     <!-- 导入结果 -->
-    <string name="import_rejected_type">仅支持 .md、.markdown、.mdx 文件</string>
-    <string name="import_rejected_too_large">文件超过 10 MB</string>
+    <string name="import_rejected_type">请选择 Markdown 或文章 ZIP 包。书库备份请在设置中恢复。</string>
+    <string name="import_invalid_article">文章 ZIP 无效。根目录需有且仅有一篇 Markdown。备份请在设置中恢复。</string>
+    <string name="import_rejected_too_large">正文上限 10 MB，ZIP 压缩前后均不得超过 64 MB</string>
     <string name="import_rejected_empty">文件是空的</string>
     <string name="import_rejected_unreadable">无法读取这个文件</string>
     <string name="import_rejected_storage">保存文件失败</string>
@@ -140,7 +141,7 @@
 
     <!-- 备份 -->
     <string name="settings_backup">备份</string>
-    <string name="backup_hint">包含所有文章、分类与标签</string>
+    <string name="backup_hint">.4sbackup 包含文章、图片、分类与标签。仍可恢复旧版 ZIP 备份。</string>
     <string name="backup_export">导出书库</string>
     <string name="backup_import">导入备份</string>
     <string name="backup_import_confirm_title">导入备份？</string>
@@ -148,7 +149,7 @@
     <string name="backup_export_success">已导出备份</string>
     <string name="backup_export_failed">导出失败</string>
     <string name="backup_import_success">已还原备份</string>
-    <string name="backup_import_failed">导入失败，文件可能已损坏。</string>
+    <string name="backup_import_failed">无法恢复此备份。文章 ZIP 请从书库导入。</string>
     <string name="backup_import_incompatible">这份备份由不兼容的版本建立。</string>
 
     <string name="action_continue">确定</string>

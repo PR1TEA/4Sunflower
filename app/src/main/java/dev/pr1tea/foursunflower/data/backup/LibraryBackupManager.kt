@@ -5,6 +5,8 @@ package dev.pr1tea.foursunflower.data.backup
 
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
+import dev.pr1tea.foursunflower.data.files.ArticleArchive
+import dev.pr1tea.foursunflower.data.files.ImportRules
 import dev.pr1tea.foursunflower.data.files.LibraryStorage
 import dev.pr1tea.foursunflower.data.local.AppDatabase
 import kotlinx.coroutines.Dispatchers
@@ -13,6 +15,7 @@ import org.json.JSONObject
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
+import java.security.MessageDigest
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
@@ -63,13 +66,16 @@ class LibraryBackupManager(
             // 把 WAL 內容併回主檔，否則備份到的資料庫會缺少最近的寫入
             database.openHelper.writableDatabase
                 .query("PRAGMA wal_checkpoint(TRUNCATE)")
-                .use { it.moveToFirst() }
+                .use { check(it.moveToFirst() && it.getInt(0) == 0) }
 
             val fileNames = database.documentDao().allLocalFileNames()
+            val manifest = manifestJson(fileNames.size).toByteArray(Charsets.UTF_8)
+            check(fileNames.size + 2 <= MAX_ENTRIES)
+            check(databaseFile.length() + manifest.size + fileNames.sumOf { storage.resolve(it).length() } <= MAX_TOTAL_BYTES)
 
             ZipOutputStream(output.buffered()).use { zip ->
                 zip.putNextEntry(ZipEntry(MANIFEST_ENTRY))
-                zip.write(manifestJson(fileNames.size).toByteArray(Charsets.UTF_8))
+                zip.write(manifest)
                 zip.closeEntry()
 
                 zip.putNextEntry(ZipEntry(DATABASE_ENTRY))
@@ -77,12 +83,12 @@ class LibraryBackupManager(
                 zip.closeEntry()
 
                 fileNames.forEach { fileName ->
-                    val file = runCatching { storage.resolve(fileName) }.getOrNull()
-                    if (file != null && file.isFile) {
-                        zip.putNextEntry(ZipEntry(LIBRARY_PREFIX + fileName))
-                        file.inputStream().use { it.copyTo(zip) }
-                        zip.closeEntry()
-                    }
+                    val file = storage.resolve(fileName)
+                    // Missing files fail the export instead of silently producing a partial backup.
+                    zip.setLevel(if (file.extension == "zip") 0 else 6)
+                    zip.putNextEntry(ZipEntry(LIBRARY_PREFIX + fileName))
+                    file.inputStream().use { it.copyTo(zip) }
+                    zip.closeEntry()
                 }
             }
             BackupResult.Success
@@ -103,15 +109,20 @@ class LibraryBackupManager(
             val manifest = readManifest(stagingDir)
                 ?: return@withContext BackupResult.Failure(FailureReason.INVALID_ARCHIVE)
 
-            if (manifest.optInt(KEY_FORMAT, -1) != FORMAT_VERSION ||
+            val format = manifest.optInt(KEY_FORMAT, -1)
+            if (format !in 1..FORMAT_VERSION ||
                 manifest.optInt(KEY_DB_VERSION, -1) != AppDatabase.VERSION
             ) {
                 return@withContext BackupResult.Failure(FailureReason.UNSUPPORTED_VERSION)
             }
 
+            if ((format == 2 || manifest.has("kind")) && manifest.optString("kind") != BACKUP_KIND) {
+                return@withContext BackupResult.Failure(FailureReason.INVALID_ARCHIVE)
+            }
             val backedUpDatabase = File(stagingDir, DATABASE_ENTRY)
-            if (!backedUpDatabase.isFile || !isCompatibleDatabase(backedUpDatabase)) {
-                return@withContext BackupResult.Failure(FailureReason.UNSUPPORTED_VERSION)
+            val files = File(stagingDir, LIBRARY_DIRECTORY).listFiles().orEmpty()
+            if (files.size != manifest.optInt(KEY_DOCUMENT_COUNT, -1) || !validLibrary(backedUpDatabase, files)) {
+                return@withContext BackupResult.Failure(FailureReason.INVALID_ARCHIVE)
             }
 
             // 先把文件副本搬進書庫（舊的檔案留著，不會造成資料遺失）
@@ -119,14 +130,14 @@ class LibraryBackupManager(
             if (!libraryDir.exists() && !libraryDir.mkdirs()) {
                 return@withContext BackupResult.Failure(FailureReason.IO)
             }
-            File(stagingDir, LIBRARY_DIRECTORY).listFiles()?.forEach { file ->
-                if (file.isFile) file.copyTo(File(libraryDir, file.name), overwrite = true)
+            for (file in files) {
+                if (!file.renameTo(storage.resolve(file.name))) return@withContext BackupResult.Failure(FailureReason.IO)
             }
 
             // 資料庫最後替換：先關閉連線，再以 rename 原子換檔
-            database.close()
             val stagingDatabase = File(databaseFile.parentFile, "${databaseFile.name}.restore")
             backedUpDatabase.copyTo(stagingDatabase, overwrite = true)
+            database.close()
             if (!stagingDatabase.renameTo(databaseFile)) {
                 stagingDatabase.delete()
                 return@withContext BackupResult.Failure(FailureReason.IO)
@@ -145,6 +156,7 @@ class LibraryBackupManager(
     // --------------------------------------------------------------- helpers
 
     private fun manifestJson(documentCount: Int): String = JSONObject().apply {
+        put("kind", BACKUP_KIND)
         put(KEY_FORMAT, FORMAT_VERSION)
         put(KEY_DB_VERSION, AppDatabase.VERSION)
         put(KEY_EXPORTED_AT, System.currentTimeMillis())
@@ -166,16 +178,13 @@ class LibraryBackupManager(
         if (!targetDir.mkdirs()) return false
 
         var totalBytes = 0L
-        var entries = 0
+        val entries = mutableSetOf<String>()
 
         ZipInputStream(input.buffered()).use { zip ->
             while (true) {
                 val entry = zip.nextEntry ?: break
-                entries++
-                if (entries > MAX_ENTRIES) return false
-
                 val name = entry.name
-                if (!isAllowedEntry(name)) continue
+                if (!isAllowedEntry(name) || !entries.add(name) || entries.size > MAX_ENTRIES) return false
 
                 val output = File(targetDir, name)
                 val canonical = output.canonicalFile
@@ -190,7 +199,7 @@ class LibraryBackupManager(
                         val read = zip.read(buffer)
                         if (read < 0) break
                         totalBytes += read
-                        if (totalBytes > MAX_TOTAL_BYTES) return false
+                        if (totalBytes > MAX_TOTAL_BYTES || (name == MANIFEST_ENTRY && out.channel.position() + read > 4096)) return false
                         out.write(buffer, 0, read)
                     }
                 }
@@ -204,17 +213,39 @@ class LibraryBackupManager(
         name == MANIFEST_ENTRY || name == DATABASE_ENTRY -> true
         name.startsWith(LIBRARY_PREFIX) -> {
             val fileName = name.removePrefix(LIBRARY_PREFIX)
-            fileName.isNotEmpty() && '/' !in fileName && '\\' !in fileName &&
-                fileName != "." && fileName != ".."
+            LOCAL_FILE.matches(fileName)
         }
 
         else -> false
     }
 
-    /** 確認備份內的資料庫是同一版 schema。 */
-    private fun isCompatibleDatabase(file: File): Boolean = runCatching {
+    /** Validate the Room identity and every content-addressed file before touching the live library. */
+    private fun validLibrary(file: File, files: Array<out File>): Boolean = runCatching {
+        val identityQuery = "SELECT identity_hash FROM room_master_table WHERE id = 42"
+        val identity = database.openHelper.readableDatabase.query(identityQuery).use {
+            check(it.moveToFirst())
+            it.getString(0)
+        }
+        val pending = files.associateBy { it.name }.toMutableMap()
         SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
-            db.version == AppDatabase.VERSION
+            if (db.version != AppDatabase.VERSION) return false
+            db.rawQuery(identityQuery, null).use { if (!it.moveToFirst() || it.getString(0) != identity) return false }
+            db.rawQuery("PRAGMA quick_check", null).use { if (!it.moveToFirst() || it.getString(0) != "ok") return false }
+            db.rawQuery("SELECT localFileName, contentHash, fileSize FROM documents", null).use { rows ->
+                while (rows.moveToNext()) {
+                    val copy = pending.remove(rows.getString(0)) ?: return false
+                    val hash = rows.getString(1)
+                    if (copy.nameWithoutExtension != hash || copy.length() != rows.getLong(2)) return false
+                    val zip = copy.extension == "zip"
+                    val limit = if (zip) ImportRules.MAX_ZIP_BYTES else ImportRules.MAX_FILE_SIZE_BYTES
+                    if (copy.length() !in 1..limit) return false
+                    val digest = MessageDigest.getInstance("SHA-256")
+                    copy.forEachBlock { buffer, count -> digest.update(buffer, 0, count) }
+                    if (digest.digest().toHexString() != hash) return false
+                    if (zip) ArticleArchive.read(copy)
+                }
+            }
+            pending.isEmpty()
         }
     }.getOrDefault(false)
 
@@ -229,7 +260,9 @@ class LibraryBackupManager(
         const val KEY_EXPORTED_AT = "exportedAt"
         const val KEY_DOCUMENT_COUNT = "documentCount"
 
-        const val FORMAT_VERSION = 1
+        const val BACKUP_KIND = "4sunflower.library"
+        const val FORMAT_VERSION = 2
+        val LOCAL_FILE = Regex("[0-9a-f]{64}\\.(md|markdown|mdx|zip)")
         const val MAX_ENTRIES = 10_000
         const val MAX_TOTAL_BYTES = 512L * 1024 * 1024
     }

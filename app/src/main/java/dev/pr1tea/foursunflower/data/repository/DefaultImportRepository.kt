@@ -3,6 +3,7 @@
 
 package dev.pr1tea.foursunflower.data.repository
 
+import dev.pr1tea.foursunflower.data.files.ArticleArchive
 import dev.pr1tea.foursunflower.data.files.EmptyFileException
 import dev.pr1tea.foursunflower.data.files.FileTooLargeException
 import dev.pr1tea.foursunflower.data.files.ImportRules
@@ -16,8 +17,11 @@ import dev.pr1tea.foursunflower.markdown.DefaultMarkdownParser
 import dev.pr1tea.foursunflower.markdown.MarkdownParser
 import dev.pr1tea.foursunflower.markdown.model.Block
 import dev.pr1tea.foursunflower.markdown.model.plainText
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import java.io.DataInputStream
 import java.io.IOException
 import java.io.InputStream
 
@@ -49,9 +53,13 @@ class DefaultImportRepository(
         displayName: String?,
         mimeType: String?,
         declaredSize: Long?,
-    ): ImportResult = mutex.withLock {
-        rejectBeforeStaging(displayName, mimeType, declaredSize)
-            ?: runPipeline(stream, displayName)
+    ): ImportResult = stream.use {
+        mutex.withLock {
+            rejectBeforeStaging(displayName, mimeType, declaredSize)
+                ?: withContext(Dispatchers.IO) {
+                    runPipeline(stream, displayName, ImportRules.isZip(displayName, mimeType))
+                }
+        }
     }
 
     private fun rejectBeforeStaging(
@@ -62,9 +70,9 @@ class DefaultImportRepository(
         .rejectReason(displayName, mimeType, declaredSize)
         ?.let(ImportResult::Rejected)
 
-    private suspend fun runPipeline(stream: InputStream, displayName: String?): ImportResult {
+    private suspend fun runPipeline(stream: InputStream, displayName: String?, zip: Boolean): ImportResult {
         val staged = try {
-            storage.stage(stream)
+            storage.stage(stream, zip)
         } catch (e: FileTooLargeException) {
             return ImportResult.Rejected(RejectReason.TOO_LARGE)
         } catch (e: EmptyFileException) {
@@ -78,7 +86,20 @@ class DefaultImportRepository(
             return ImportResult.Duplicate(existing.id)
         }
 
-        val extension = ImportRules.normalizedExtension(displayName) ?: DEFAULT_EXTENSION
+        val article = try {
+            if (zip) ArticleArchive.read(staged.tempFile) else {
+                // A renamed article/backup must not become a binary Markdown document.
+                if (staged.fileSize >= Int.SIZE_BYTES) {
+                    DataInputStream(staged.tempFile.inputStream()).use { require(it.readInt() != ZIP_HEADER) }
+                }
+                null
+            }
+        } catch (e: Exception) {
+            staged.tempFile.delete()
+            val reason = if (e is FileTooLargeException) RejectReason.TOO_LARGE else RejectReason.INVALID_ARTICLE
+            return ImportResult.Rejected(reason)
+        }
+        val extension = if (zip) "zip" else ImportRules.normalizedExtension(displayName) ?: DEFAULT_EXTENSION
         val storedFile = try {
             storage.commit(staged, extension)
         } catch (e: IOException) {
@@ -87,7 +108,7 @@ class DefaultImportRepository(
         }
 
         val entity = DocumentEntity(
-            title = resolveTitle(storedFile.name, displayName),
+            title = article?.metadata?.title ?: resolveTitle(storedFile.name, displayName, article?.text),
             originalFileName = ImportRules.sanitizeDisplayName(displayName).orEmpty(),
             localFileName = storedFile.name,
             contentHash = staged.contentHash,
@@ -98,23 +119,22 @@ class DefaultImportRepository(
         )
 
         return try {
-            ImportResult.Imported(documentDao.insert(entity))
+            val meta = article?.metadata
+            ImportResult.Imported(documentDao.insertArticle(entity, meta?.category, meta?.tags.orEmpty()))
         } catch (e: Exception) {
             // 寫入資料庫失敗：把剛落地的檔案刪掉，避免留下孤兒檔
-            storedFile.delete()
-            // 若其實是併發造成的唯一索引衝突，視為重複而非失敗
-            documentDao.findByHash(staged.contentHash)
-                ?.let { existing -> ImportResult.Duplicate(existing.id) }
-                ?: ImportResult.Rejected(RejectReason.STORAGE_FAILED)
+            val existing = documentDao.findByHash(staged.contentHash)
+            if (existing?.localFileName != storedFile.name) storedFile.delete()
+            existing?.let { ImportResult.Duplicate(it.id) } ?: ImportResult.Rejected(RejectReason.STORAGE_FAILED)
         }
     }
 
     /**
      * 標題優先序：文件內第一個 `#` 標題 → 原始檔名 → 預設文字。
      */
-    private suspend fun resolveTitle(localFileName: String, displayName: String?): String {
+    private suspend fun resolveTitle(localFileName: String, displayName: String?, text: String?): String {
         val heading = runCatching {
-            parser.parse(storage.readText(localFileName))
+            parser.parse(text ?: storage.readText(localFileName))
                 .filterIsInstance<Block.Heading>()
                 .firstOrNull()
                 ?.inlines
@@ -127,6 +147,7 @@ class DefaultImportRepository(
     }
 
     private companion object {
+        const val ZIP_HEADER = 0x504B0304
         const val DEFAULT_EXTENSION = "md"
     }
 }

@@ -216,6 +216,7 @@ class MainActivity : ComponentActivity() {
 
     private fun RejectReason.messageRes(): Int = when (this) {
         RejectReason.UNSUPPORTED_TYPE -> R.string.import_rejected_type
+        RejectReason.INVALID_ARTICLE -> R.string.import_invalid_article
         RejectReason.TOO_LARGE -> R.string.import_rejected_too_large
         RejectReason.EMPTY_FILE -> R.string.import_rejected_empty
         RejectReason.UNREADABLE -> R.string.import_rejected_unreadable

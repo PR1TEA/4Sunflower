@@ -27,17 +27,18 @@
     <string name="section_recent">Recently read</string>
     <string name="section_all">All documents</string>
     <string name="uncategorized">Uncategorized</string>
-    <string name="seed_document_file_name" translatable="false">4Sunflower Tech Stack.md</string>
+    <string name="seed_document_file_name" translatable="false">4Sunflower Tech Stack.zip</string>
     <string name="empty_library_title">Your library is empty</string>
-    <string name="empty_library_message">Tap the + button to import a Markdown file</string>
+    <string name="empty_library_message">Tap + to import Markdown or an article ZIP</string>
     <string name="empty_search_title">No matching documents</string>
     <string name="empty_search_message">Try another keyword</string>
     <string name="empty_filter_title">No documents here yet</string>
     <string name="empty_filter_message">Import a document or change the filter</string>
 
     <!-- Import results -->
-    <string name="import_rejected_type">Only .md, .markdown and .mdx files are supported</string>
-    <string name="import_rejected_too_large">The file is larger than 10 MB</string>
+    <string name="import_rejected_type">Choose Markdown or an article ZIP. Restore backups in Settings.</string>
+    <string name="import_invalid_article">Invalid article ZIP. Put one Markdown file at the root. Restore backups in Settings.</string>
+    <string name="import_rejected_too_large">Limit: 10 MB for Markdown, 64 MB for ZIP (including expanded size)</string>
     <string name="import_rejected_empty">The file is empty</string>
     <string name="import_rejected_unreadable">This file could not be read</string>
     <string name="import_rejected_storage">Failed to save the file</string>
@@ -151,7 +152,7 @@
 
     <!-- Backup -->
     <string name="settings_backup">Backup</string>
-    <string name="backup_hint">Includes all documents, categories and tags</string>
+    <string name="backup_hint">.4sbackup includes articles, images, categories and tags. Legacy ZIP backups can still be restored.</string>
     <string name="backup_export">Export library</string>
     <string name="backup_import">Import backup</string>
     <string name="backup_import_confirm_title">Import backup?</string>
@@ -159,7 +160,7 @@
     <string name="backup_export_success">Backup exported</string>
     <string name="backup_export_failed">Export failed</string>
     <string name="backup_import_success">Backup restored</string>
-    <string name="backup_import_failed">Import failed. The file may be corrupted.</string>
+    <string name="backup_import_failed">Cannot restore this backup. Import article ZIPs from the library.</string>
     <string name="backup_import_incompatible">This backup was created by an incompatible version.</string>
 
     <string name="action_continue">Continue</string>

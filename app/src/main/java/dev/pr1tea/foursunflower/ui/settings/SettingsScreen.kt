@@ -83,7 +83,7 @@ fun SettingsScreen(
     var importConfirmVisible by remember { mutableStateOf(false) }
 
     val exportLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("application/zip"),
+        ActivityResultContracts.CreateDocument("application/octet-stream"),
     ) { uri -> if (uri != null) onExportBackup(uri) }
 
     val importLauncher = rememberLauncherForActivityResult(
@@ -257,7 +257,7 @@ fun SettingsScreen(
                 label = stringResource(R.string.backup_export),
                 onClick = {
                     val stamp = SimpleDateFormat("yyyyMMdd-HHmm", Locale.ROOT).format(Date())
-                    exportLauncher.launch("4Sunflower-backup-$stamp.zip")
+                    exportLauncher.launch("4Sunflower-$stamp.4sbackup")
                 },
             )
 

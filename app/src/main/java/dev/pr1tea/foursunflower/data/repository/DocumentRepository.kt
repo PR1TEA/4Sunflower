@@ -3,6 +3,7 @@
 
 package dev.pr1tea.foursunflower.data.repository
 
+import dev.pr1tea.foursunflower.data.files.ArticleArchive
 import dev.pr1tea.foursunflower.data.files.LibraryStorage
 import dev.pr1tea.foursunflower.data.local.dao.DocumentDao
 import dev.pr1tea.foursunflower.data.local.toDomain
@@ -13,9 +14,12 @@ import dev.pr1tea.foursunflower.domain.model.ReaderDocument
 import dev.pr1tea.foursunflower.domain.model.sortDocuments
 import dev.pr1tea.foursunflower.markdown.DefaultMarkdownParser
 import dev.pr1tea.foursunflower.markdown.MarkdownParser
+import dev.pr1tea.foursunflower.markdown.model.Block
+import dev.pr1tea.foursunflower.markdown.model.Inline
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import java.io.IOException
 
 /**
  * 書庫的讀取端：資料庫中介資料 + 書庫檔案的實際內容。
@@ -58,17 +62,23 @@ class DocumentRepository(
     suspend fun openDocument(documentId: Long): ReaderDocument? {
         val entity = documentDao.findById(documentId) ?: return null
 
-        val text = try {
-            storage.readText(entity.localFileName)
-        } catch (e: IOException) {
-            return null
-        } catch (e: IllegalArgumentException) {
-            return null
-        }
-
-        val blocks = parser.parse(text)
+        val document = withContext(Dispatchers.IO) {
+            val file = runCatching { storage.resolve(entity.localFileName) }.getOrNull() ?: return@withContext null
+            val archive = file.takeIf { it.extension == "zip" }
+            val article = archive?.let {
+                runCatching { ArticleArchive.read(it, verifyImages = false) }.getOrNull() ?: return@withContext null
+            }
+            val text = article?.text ?: runCatching { file.readText() }.getOrNull() ?: return@withContext null
+            val byline = listOfNotNull(article?.metadata?.author, article?.metadata?.date).joinToString(" · ")
+            val blocks = parser.parse(text).toMutableList()
+            if (byline.isNotEmpty()) {
+                val index = if (blocks.firstOrNull() is Block.Heading) 1 else 0
+                blocks.add(index, Block.Paragraph(listOf(Inline.Emphasis(listOf(Inline.Text(byline))))))
+            }
+            ReaderDocument(entity.id, entity.title, blocks, archive)
+        } ?: return null
         documentDao.markOpened(documentId, clock())
-        return ReaderDocument(id = entity.id, title = entity.title, blocks = blocks)
+        return document
     }
 
     /** 刪除文件：先清資料庫與標籤關聯，再刪檔案。 */

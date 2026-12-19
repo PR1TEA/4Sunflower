@@ -9,7 +9,10 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
+import dev.pr1tea.foursunflower.data.local.entity.CategoryEntity
 import dev.pr1tea.foursunflower.data.local.entity.DocumentEntity
+import dev.pr1tea.foursunflower.data.local.entity.DocumentTagCrossRef
+import dev.pr1tea.foursunflower.data.local.entity.TagEntity
 import dev.pr1tea.foursunflower.data.local.relation.DocumentWithTags
 import kotlinx.coroutines.flow.Flow
 
@@ -18,6 +21,30 @@ interface DocumentDao {
 
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(document: DocumentEntity): Long
+
+    @Query("SELECT id FROM categories WHERE name = :name")
+    suspend fun categoryId(name: String): Long?
+
+    @Query("SELECT id FROM tags WHERE name = :name")
+    suspend fun tagId(name: String): Long?
+
+    @Insert suspend fun insertCategory(category: CategoryEntity): Long
+    @Insert suspend fun insertTag(tag: TagEntity): Long
+    @Insert suspend fun insertLink(link: DocumentTagCrossRef)
+
+    /** Reuse existing labels without changing their colours. Roll back all inserts together. */
+    @Transaction
+    suspend fun insertArticle(document: DocumentEntity, category: String?, tags: List<String>): Long {
+        val categoryId = category?.let {
+            categoryId(it) ?: insertCategory(CategoryEntity(name = it, color = 0xFF8A6A3B))
+        }
+        val id = insert(document.copy(categoryId = categoryId))
+        for (name in tags) {
+            val tag = tagId(name) ?: insertTag(TagEntity(name = name, color = 0xFF5B6B4F))
+            insertLink(DocumentTagCrossRef(id, tag))
+        }
+        return id
+    }
 
     @Update
     suspend fun update(document: DocumentEntity)

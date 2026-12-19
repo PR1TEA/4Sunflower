@@ -60,6 +60,7 @@ fun ReaderRoute(
         current != null -> ReaderScreen(
             title = current.title,
             blocks = current.blocks,
+            imageArchive = current.imageArchive,
             onBack = onBack,
             modifier = modifier,
             fontSize = fontSize,

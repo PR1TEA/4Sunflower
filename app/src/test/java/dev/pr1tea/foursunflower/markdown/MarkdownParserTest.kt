@@ -5,6 +5,7 @@ package dev.pr1tea.foursunflower.markdown
 
 import dev.pr1tea.foursunflower.markdown.model.Block
 import dev.pr1tea.foursunflower.markdown.model.Inline
+import dev.pr1tea.foursunflower.markdown.model.plainText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -57,6 +58,37 @@ class MarkdownParserTest {
         val link = paragraph.inlines[7] as Inline.Link
         assertEquals("https://example.com", link.destination)
         assertEquals("連結", (link.children.single() as Inline.Text).text)
+    }
+
+    @Test
+    fun `獨立圖片保留相對路徑並以 alt 作為純文字`() {
+        val paragraph = parser.parse("![**圖片**](./xxx.jpg)").single() as Block.Paragraph
+        assertEquals(Inline.Image("./xxx.jpg", "圖片"), paragraph.inlines.single())
+        assertEquals("圖片", paragraph.plainText())
+    }
+
+    @Test
+    fun `圖文混排保留前後文字及巢狀路徑`() {
+        val paragraph = parser.parse("前![例](<./圖/夏 天/a(1).png> \"標題\")後![](b.webp)")
+            .single() as Block.Paragraph
+        assertEquals(
+            listOf(
+                Inline.Text("前"), Inline.Image("./圖/夏 天/a(1).png", "例"),
+                Inline.Text("後"), Inline.Image("b.webp", ""),
+            ),
+            paragraph.inlines,
+        )
+        assertEquals("前例後", paragraph.plainText())
+    }
+
+    @Test
+    fun `圖片可放在連結中但不解析程式碼或跳脫的驚嘆號`() {
+        val paragraph = parser.parse("[![圖](a.gif)](page) `![圖](b.png)` \\![文](c.jpg)")
+            .single() as Block.Paragraph
+        val link = paragraph.inlines.first() as Inline.Link
+        assertEquals(Inline.Image("a.gif", "圖"), link.children.single())
+        assertEquals("圖 ![圖](b.png) !文", paragraph.plainText())
+        assertTrue(paragraph.inlines.none { it is Inline.Image })
     }
 
     @Test
@@ -131,30 +163,5 @@ class MarkdownParserTest {
     fun `空白輸入產生空清單`() {
         assertEquals(emptyList<Block>(), parser.parse(""))
         assertEquals(emptyList<Block>(), parser.parse("\n\n  \n"))
-    }
-}
-
-/** 把行內節點攤平成純文字，方便斷言。 */
-private fun Block.plainText(): String = when (this) {
-    is Block.Heading -> inlines.toPlainText()
-    is Block.Paragraph -> inlines.toPlainText()
-    is Block.BlockQuote -> blocks.joinToString("\n") { it.plainText() }
-    is Block.BulletList -> items.joinToString("\n") { item ->
-        item.blocks.joinToString("") { it.plainText() }
-    }
-    is Block.OrderedList -> items.joinToString("\n") { item ->
-        item.blocks.joinToString("") { it.plainText() }
-    }
-    is Block.CodeBlock -> code
-    Block.ThematicBreak -> ""
-}
-
-private fun List<Inline>.toPlainText(): String = joinToString("") { inline ->
-    when (inline) {
-        is Inline.Text -> inline.text
-        is Inline.Code -> inline.code
-        is Inline.Strong -> inline.children.toPlainText()
-        is Inline.Emphasis -> inline.children.toPlainText()
-        is Inline.Link -> inline.children.toPlainText()
     }
 }

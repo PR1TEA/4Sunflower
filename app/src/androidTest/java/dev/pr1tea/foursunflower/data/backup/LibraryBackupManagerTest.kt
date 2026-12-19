@@ -6,12 +6,17 @@ package dev.pr1tea.foursunflower.data.backup
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import dev.pr1tea.foursunflower.R
 import dev.pr1tea.foursunflower.data.files.LibraryStorage
 import dev.pr1tea.foursunflower.data.local.AppDatabase
 import dev.pr1tea.foursunflower.data.local.entity.CategoryEntity
 import dev.pr1tea.foursunflower.data.local.entity.DocumentEntity
 import dev.pr1tea.foursunflower.data.local.entity.DocumentTagCrossRef
 import dev.pr1tea.foursunflower.data.local.entity.TagEntity
+import dev.pr1tea.foursunflower.data.repository.DefaultImportRepository
+import dev.pr1tea.foursunflower.data.repository.DocumentRepository
+import dev.pr1tea.foursunflower.domain.model.ImportResult
+import dev.pr1tea.foursunflower.markdown.model.plainText
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -22,7 +27,9 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
+import java.io.ByteArrayOutputStream
 import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
 
 /**
@@ -73,22 +80,22 @@ class LibraryBackupManagerTest {
 
     @Test
     fun exportThenRestorePreservesDocumentsCategoriesAndTags() = runBlocking {
+        val staged = sourceStorage.stage("# 我的文章\n\n內容".byteInputStream())
+        val stored = sourceStorage.commit(staged, "md")
         val categoryId = sourceDb.categoryDao().insert(CategoryEntity(name = "技術", color = COLOR))
         val tagId = sourceDb.tagDao().insert(TagEntity(name = "Kotlin", color = COLOR))
         val documentId = sourceDb.documentDao().insert(
             DocumentEntity(
                 title = "我的文章",
                 originalFileName = "我的文章.md",
-                localFileName = "abc123.md",
-                contentHash = "abc123",
-                fileSize = 12,
+                localFileName = stored.name,
+                contentHash = staged.contentHash,
+                fileSize = stored.length(),
                 importedAt = 1_000,
                 categoryId = categoryId,
             ),
         )
         sourceDb.tagDao().attach(DocumentTagCrossRef(documentId = documentId, tagId = tagId))
-        sourceStorage.directory().mkdirs()
-        File(sourceStorage.directory(), "abc123.md").writeText("# 我的文章\n\n內容", Charsets.UTF_8)
 
         val backupFile = File(context.cacheDir, "backup-test.zip")
         backupFile.delete()
@@ -100,15 +107,65 @@ class LibraryBackupManagerTest {
         assertEquals(BackupResult.Success, restored)
 
         targetDb = openDatabase(targetDbName)
-        val document = targetDb.documentDao().findByHash("abc123")
+        val document = targetDb.documentDao().findByHash(staged.contentHash)
         assertNotNull("還原後應找回文章", document)
         assertEquals("我的文章", document!!.title)
         assertEquals(categoryId, document.categoryId)
         assertEquals(listOf(tagId), targetDb.tagDao().tagIdsOf(document.id))
 
-        val file = targetStorage.resolve("abc123.md")
+        val file = targetStorage.resolve(stored.name)
         assertTrue("文件副本應被還原", file.isFile)
         assertEquals("# 我的文章\n\n內容", file.readText(Charsets.UTF_8))
+    }
+
+    @Test
+    fun articleAndBackupCannotBeConfusedAndImagesSurviveRestore() = runBlocking {
+        val importer = DefaultImportRepository(sourceStorage, sourceDb.documentDao(), "Untitled")
+        val image = context.resources.openRawResource(R.raw.sample_sunflower).use { it.readBytes() }
+        val article = ByteArrayOutputStream()
+        ZipOutputStream(article).use { zip ->
+            zip.putNextEntry(ZipEntry("article.md"))
+            zip.write("# Heading\n\n![Flower](./sun.png)".toByteArray())
+            zip.putNextEntry(ZipEntry("sun.png"))
+            zip.write(image)
+            zip.putNextEntry(ZipEntry("metadata.json"))
+            zip.write("""{"title":"A","author":"Ada","date":"2026","category":"Plants","tags":["Sun","Sun"]}""".toByteArray())
+        }
+        val bytes = article.toByteArray()
+        val categoryId = sourceDb.categoryDao().insert(CategoryEntity(name = "Plants", color = COLOR))
+        val result = importer.import(bytes.inputStream(), "test.ZIP", null) as ImportResult.Imported
+        val id = result.documentId
+        assertEquals(ImportResult.Duplicate(id), importer.import(bytes.inputStream(), null, "application/zip"))
+        val doc = sourceDb.documentDao().findById(id)!!
+        assertEquals("A", doc.title)
+        assertEquals(categoryId, doc.categoryId)
+        assertEquals(1, sourceDb.tagDao().tagIdsOf(id).size)
+        val wrong = File(sourceDir, "article.4sbackup").apply { writeBytes(bytes) }
+        assertEquals(BackupResult.Failure(FailureReason.INVALID_ARCHIVE), restoreFile(wrong, sourceDb, sourceDbName, sourceStorage))
+        val backup = File(sourceDir, "library.4sbackup")
+        assertEquals(BackupResult.Success, exportFile(backup, sourceDb, sourceDbName, sourceStorage))
+        assertTrue(importer.import(backup.inputStream(), "renamed.zip", null) is ImportResult.Rejected)
+        assertTrue(importer.import(backup.inputStream(), "renamed.md", null) is ImportResult.Rejected)
+        assertEquals(BackupResult.Success, restoreFile(backup, targetDb, targetDbName, targetStorage))
+        targetDb = openDatabase(targetDbName)
+        val reader = DocumentRepository(targetDb.documentDao(), targetStorage).openDocument(id)!!
+        assertTrue(reader.blocks.plainText().contains("Ada · 2026"))
+        ZipFile(reader.imageArchive!!).use { zip ->
+            assertTrue(image.contentEquals(zip.getInputStream(zip.getEntry("sun.png")).readBytes()))
+        }
+    }
+
+    @Test
+    fun legacyBackupStillRestores() = runBlocking {
+        sourceDb.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(TRUNCATE)").use { it.moveToFirst() }
+        val legacy = File(sourceDir.apply { mkdirs() }, "legacy.zip")
+        ZipOutputStream(legacy.outputStream()).use { zip ->
+            zip.putNextEntry(ZipEntry("manifest.json"))
+            zip.write("""{"format":1,"dbVersion":1,"documentCount":0}""".toByteArray())
+            zip.putNextEntry(ZipEntry("foursunflower.db"))
+            context.getDatabasePath(sourceDbName).inputStream().use { it.copyTo(zip) }
+        }
+        assertEquals(BackupResult.Success, restoreFile(legacy, targetDb, targetDbName, targetStorage))
     }
 
     @Test

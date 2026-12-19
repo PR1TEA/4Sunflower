@@ -25,15 +25,16 @@
     <string name="section_all">すべてのドキュメント</string>
     <string name="uncategorized">未分類</string>
     <string name="empty_library_title">ライブラリは空です</string>
-    <string name="empty_library_message">右上の + から Markdown ファイルを読み込めます</string>
+    <string name="empty_library_message">+ から Markdown または記事 ZIP を読み込めます</string>
     <string name="empty_search_title">一致するドキュメントがありません</string>
     <string name="empty_search_message">別のキーワードをお試しください</string>
     <string name="empty_filter_title">ここにはまだドキュメントがありません</string>
     <string name="empty_filter_message">新しいドキュメントを読み込むか、絞り込み条件を変更してください</string>
 
     <!-- 読み込み結果 -->
-    <string name="import_rejected_type">.md、.markdown、.mdx ファイルのみ対応しています</string>
-    <string name="import_rejected_too_large">ファイルが 10 MB を超えています</string>
+    <string name="import_rejected_type">Markdown または記事 ZIP を選んでください。バックアップは設定から復元できます。</string>
+    <string name="import_invalid_article">無効な記事 ZIP です。直下に Markdown を 1 件入れてください。復元は設定から行います。</string>
+    <string name="import_rejected_too_large">本文は 10 MB、ZIP は展開前・展開後ともに 64 MB が上限です</string>
     <string name="import_rejected_empty">ファイルが空です</string>
     <string name="import_rejected_unreadable">ファイルを読み込めません</string>
     <string name="import_rejected_storage">ファイルの保存に失敗しました</string>
@@ -140,7 +141,7 @@
 
     <!-- バックアップ -->
     <string name="settings_backup">バックアップ</string>
-    <string name="backup_hint">すべてのドキュメント・カテゴリ・タグを含みます</string>
+    <string name="backup_hint">.4sbackup には記事・画像・カテゴリ・タグが含まれます。旧 ZIP バックアップも復元できます。</string>
     <string name="backup_export">ライブラリを書き出す</string>
     <string name="backup_import">バックアップを読み込む</string>
     <string name="backup_import_confirm_title">バックアップを読み込みますか？</string>
@@ -148,7 +149,7 @@
     <string name="backup_export_success">バックアップを書き出しました</string>
     <string name="backup_export_failed">書き出しに失敗しました</string>
     <string name="backup_import_success">バックアップを復元しました</string>
-    <string name="backup_import_failed">読み込みに失敗しました。ファイルが壊れている可能性があります。</string>
+    <string name="backup_import_failed">復元できません。記事 ZIP はライブラリから読み込んでください。</string>
     <string name="backup_import_incompatible">このバックアップは互換性のないバージョンで作成されています。</string>
 
     <string name="action_continue">続行</string>

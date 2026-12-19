@@ -61,6 +61,14 @@ class ImportRulesTest {
     }
 
     @Test
+    fun articleSizeAndBackupExtensionAreDistinct() {
+        assertNull(ImportRules.rejectReason("article.ZIP", null, ImportRules.MAX_ZIP_BYTES))
+        assertNull(ImportRules.rejectReason(null, "application/zip", null))
+        assertEquals(RejectReason.TOO_LARGE, ImportRules.rejectReason("article.zip", null, ImportRules.MAX_ZIP_BYTES + 1))
+        assertEquals(RejectReason.UNSUPPORTED_TYPE, ImportRules.rejectReason("library.4sbackup", "application/zip", null))
+    }
+
+    @Test
     fun `大小上限`() {
         assertNull(ImportRules.rejectReason("a.md", null, ImportRules.MAX_FILE_SIZE_BYTES))
         assertEquals(

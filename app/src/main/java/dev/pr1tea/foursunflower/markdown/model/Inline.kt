@@ -25,4 +25,7 @@ sealed interface Inline {
 
     /** 連結，例如 `[文字](https://example.com)`。 */
     data class Link(val destination: String, val children: List<Inline>) : Inline
+
+    /** 圖片，例如 `![文字](./images/photo.jpg)`。目的地只由閱讀器解析。 */
+    data class Image(val destination: String, val alt: String) : Inline
 }

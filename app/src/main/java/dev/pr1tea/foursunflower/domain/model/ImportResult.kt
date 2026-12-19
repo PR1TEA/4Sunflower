@@ -19,8 +19,8 @@ sealed interface ImportResult {
 }
 
 enum class RejectReason {
-    /** 不是 .md / .markdown / .mdx，也不是 Markdown MIME。 */
     UNSUPPORTED_TYPE,
+    INVALID_ARTICLE,
 
     /** 檔案大小為 0。 */
     EMPTY_FILE,

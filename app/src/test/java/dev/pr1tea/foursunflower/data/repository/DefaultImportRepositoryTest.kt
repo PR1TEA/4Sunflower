@@ -6,7 +6,10 @@ package dev.pr1tea.foursunflower.data.repository
 import dev.pr1tea.foursunflower.data.files.ImportRules
 import dev.pr1tea.foursunflower.data.files.LibraryStorage
 import dev.pr1tea.foursunflower.data.local.dao.DocumentDao
+import dev.pr1tea.foursunflower.data.local.entity.CategoryEntity
 import dev.pr1tea.foursunflower.data.local.entity.DocumentEntity
+import dev.pr1tea.foursunflower.data.local.entity.DocumentTagCrossRef
+import dev.pr1tea.foursunflower.data.local.entity.TagEntity
 import dev.pr1tea.foursunflower.data.local.relation.DocumentWithTags
 import dev.pr1tea.foursunflower.domain.model.ImportResult
 import dev.pr1tea.foursunflower.domain.model.RejectReason
@@ -20,7 +23,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 
 class DefaultImportRepositoryTest {
 
@@ -30,6 +36,49 @@ class DefaultImportRepositoryTest {
     private lateinit var storage: LibraryStorage
     private lateinit var dao: FakeDocumentDao
     private lateinit var repository: DefaultImportRepository
+
+    private fun archive(vararg entries: Pair<String, String>): ByteArray {
+        val data = ByteArrayOutputStream()
+        ZipOutputStream(data).use { zip ->
+            for ((name, body) in entries) {
+                zip.putNextEntry(ZipEntry(name))
+                zip.write(body.toByteArray())
+            }
+        }
+        return data.toByteArray()
+    }
+
+    @Test
+    fun articleWithoutMetadataUsesHeadingAndKeepsOriginalBytes() = runBlocking {
+        setUp()
+        val bytes = archive("readme.MD" to "# 花\n\n![花](./images/花.jpg)", "images/花.jpg" to "image")
+        val result = repository.import(bytes.inputStream(), null, "application/zip") as ImportResult.Imported
+        val row = dao.documents.single()
+        assertEquals("花", row.title)
+        val file = storage.resolve(row.localFileName)
+        assertTrue(bytes.contentEquals(file.readBytes()))
+        val documents = DocumentRepository(dao, storage)
+        assertEquals(file, documents.openDocument(result.documentId)?.imageArchive)
+        documents.deleteDocument(result.documentId)
+        assertFalse(file.exists())
+    }
+
+    @Test
+    fun invalidArticlesLeaveNoRowsOrFiles() = runBlocking {
+        setUp()
+        val body = "text.md" to "# Note"
+        for (bytes in listOf(
+            "not a zip".toByteArray(), archive("a.jpg" to "no article"),
+            archive(body, "other.mdx" to "ambiguous"), archive(body, "../escape.jpg" to "bad"),
+            archive(body, "/absolute.png" to "bad"), archive(body, "manifest.json" to "{}"),
+            archive(body, "foursunflower.db" to "bad"), archive("empty.md" to "  "),
+            archive(body, "metadata.json" to "x".repeat(65_537)),
+        )) {
+            assertEquals(ImportResult.Rejected(RejectReason.INVALID_ARTICLE), repository.import(bytes.inputStream(), "a.zip", null))
+        }
+        assertTrue(dao.documents.isEmpty())
+        assertTrue(storage.directory().listFiles().orEmpty().isEmpty())
+    }
 
     private fun setUp(maxBytes: Long = ImportRules.MAX_FILE_SIZE_BYTES) {
         storage = LibraryStorage(File(temporaryFolder.root, LibraryStorage.DIRECTORY_NAME), maxBytes)
@@ -188,6 +237,12 @@ private class FakeDocumentDao : DocumentDao {
 
     val documents = mutableListOf<DocumentEntity>()
     private var nextId = 1L
+
+    override suspend fun categoryId(name: String): Long? = error("Requires Room")
+    override suspend fun tagId(name: String): Long? = error("Requires Room")
+    override suspend fun insertCategory(category: CategoryEntity): Long = error("Requires Room")
+    override suspend fun insertTag(tag: TagEntity): Long = error("Requires Room")
+    override suspend fun insertLink(link: DocumentTagCrossRef): Unit = error("Requires Room")
 
     override suspend fun insert(document: DocumentEntity): Long {
         val id = nextId++

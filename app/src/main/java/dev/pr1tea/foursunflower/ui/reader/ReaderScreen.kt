@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,7 +40,9 @@ import dev.pr1tea.foursunflower.R
 import dev.pr1tea.foursunflower.domain.model.ReaderFontSize
 import dev.pr1tea.foursunflower.domain.model.ReaderLineSpacing
 import dev.pr1tea.foursunflower.markdown.model.Block
+import dev.pr1tea.foursunflower.ui.markdown.LocalImageArchive
 import kotlinx.coroutines.launch
+import java.io.File
 
 /**
  * 閱讀畫面。
@@ -57,6 +60,7 @@ fun ReaderScreen(
     fontSize: ReaderFontSize = ReaderFontSize.Normal,
     lineSpacing: ReaderLineSpacing = ReaderLineSpacing.Normal,
     initialItemIndex: Int = 0,
+    imageArchive: File? = null,
     onProgressChange: (Int) -> Unit = {},
 ) {
     val listState = rememberLazyListState(
@@ -122,13 +126,15 @@ fun ReaderScreen(
             colorScheme = MaterialTheme.colorScheme,
             typography = readerTypography,
         ) {
-            MarkdownContent(
-                blocks = blocks,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                listState = listState,
-            )
+            CompositionLocalProvider(LocalImageArchive provides imageArchive) {
+                MarkdownContent(
+                    blocks = blocks,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                    listState = listState,
+                )
+            }
         }
     }
 

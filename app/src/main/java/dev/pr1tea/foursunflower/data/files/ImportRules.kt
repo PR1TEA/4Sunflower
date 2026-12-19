@@ -15,15 +15,23 @@ object ImportRules {
 
     /** 單一檔案大小上限：10 MB。 */
     const val MAX_FILE_SIZE_BYTES: Long = 10L * 1024 * 1024
+    const val MAX_ZIP_BYTES: Long = 64L * 1024 * 1024
 
     /** 檔名長度上限，避免資料庫塞入異常長的字串。 */
     const val MAX_FILE_NAME_LENGTH: Int = 255
 
     /** 允許的副檔名（小寫比對）。 */
-    val ALLOWED_EXTENSIONS: Set<String> = setOf("md", "markdown", "mdx")
+    val MARKDOWN_EXTENSIONS = setOf("md", "markdown", "mdx")
+    val ALLOWED_EXTENSIONS = MARKDOWN_EXTENSIONS + "zip"
 
-    /** 沒有副檔名時，唯一可接受的 MIME。 */
+    private val ZIP_MIME_TYPES = setOf("application/zip", "application/x-zip-compressed")
     private val MARKDOWN_MIME_TYPES: Set<String> = setOf("text/markdown", "text/x-markdown")
+
+    fun isZip(fileName: String?, mimeType: String?): Boolean = when (extensionOf(fileName)) {
+        "zip" -> true
+        null -> mimeType?.trim()?.lowercase() in ZIP_MIME_TYPES
+        else -> false
+    }
 
     /**
      * 取出小寫副檔名；沒有把握時回傳 null。
@@ -46,7 +54,7 @@ object ImportRules {
      *
      * 規則：
      * - 有副檔名時以副檔名為準（`notes.txt` 一律拒絕，即使 MIME 說是 markdown）
-     * - 沒有副檔名時，只接受 Markdown 的 MIME
+     * - 沒有副檔名時，只接受 Markdown 或 ZIP 的 MIME
      * - `text/plain` 本身不足以判定，必須有 `.md` 之類的副檔名
      */
     fun rejectReason(
@@ -54,7 +62,9 @@ object ImportRules {
         mimeType: String?,
         declaredSize: Long?,
     ): RejectReason? {
-        if (declaredSize != null && declaredSize > MAX_FILE_SIZE_BYTES) {
+        val zip = isZip(fileName, mimeType)
+        val limit = if (zip) MAX_ZIP_BYTES else MAX_FILE_SIZE_BYTES
+        if (declaredSize != null && declaredSize > limit) {
             return RejectReason.TOO_LARGE
         }
 
@@ -65,7 +75,7 @@ object ImportRules {
 
         val mime = mimeType?.trim()?.lowercase()
         val looksLikeMarkdown = mime != null && mime in MARKDOWN_MIME_TYPES
-        return if (looksLikeMarkdown) null else RejectReason.UNSUPPORTED_TYPE
+        return if (zip || looksLikeMarkdown) null else RejectReason.UNSUPPORTED_TYPE
     }
 
     /**

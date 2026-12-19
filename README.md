@@ -20,7 +20,7 @@
 ## 简体中文
 
 4Sunflower 是一款面向 Android 的离线优先 Markdown 阅读器。导入
-`.md`、`.markdown` 或 `.mdx` 文件，在自己的书库中阅读、整理和管理文章。
+`.md`、`.markdown`、`.mdx` 或含图片的文章 ZIP，在自己的书库中阅读、整理和管理文章。
 
 > 一份好的文档，应该在十年后依然能够打开。
 
@@ -35,9 +35,37 @@
 
 -   使用 Android Storage Access Framework 内置文件选择器导入文件。
 -   支持从其他应用通过「打开方式」或「分享」导入。
--   支持 `.md`、`.markdown` 和 `.mdx` 文件，单个文件最大 10 MB。
+-   支持 `.md`、`.markdown` 和 `.mdx` 正文（最大 10 MiB），也支持单篇文章 ZIP。
 -   导入时将文件复制到应用私有目录，并使用内容的 SHA-256 命名。
 -   自动识别重复内容；再次导入相同文件时，直接打开书库中已有的文档。
+
+#### 带图文章 ZIP
+
+把以下文件直接压缩，不要再套一层文件夹。根目录放一篇 UTF-8 Markdown，文件名不限。图片可放在根目录或子目录，`metadata.json` 可省略。
+
+```text
+article.zip
+├── article.md
+├── metadata.json
+├── sunflower.png
+└── images/leaf.jpg
+```
+
+```markdown
+![向日葵](./sunflower.png)
+
+![叶片](./images/leaf.jpg)
+```
+
+```json
+{"title":"向日葵","author":"林","date":"2026-07-01","category":"植物","tags":["夏天","观察"]}
+```
+
+字段均可省略。标题优先使用 `title`，其次为正文首个标题或文件名。作者和日期显示在正文开头；同名分类、标签会复用。元数据上限 64 KiB，最多 32 个标签。
+
+ZIP 压缩前后各不超过 64 MiB，最多 512 项。仅打包正文、元数据与 PNG、JPEG、WebP 或 GIF 图片（静态显示）。应用按原包字节去重，直接从包内按需解码，不解压到共享目录。
+
+要复现内置示例，将[文章](app/src/main/res/raw/sample_tech_stack.md)、[元数据](app/src/main/res/raw/sample_metadata.json)和[插图](app/src/main/res/raw/sample_sunflower.png)分别命名为 `article.md`、`metadata.json`、`sunflower.png` 后一起压缩。
 
 #### 书库管理
 
@@ -46,7 +74,7 @@
 -   按最近阅读、最近导入或标题排序。
 -   最近阅读区域显示相对时间。
 -   文档卡片显示标题、分类颜色和标签。
--   支持将整个书库导出为 ZIP 备份，并在之后恢复。
+-   设置中导出或恢复 `.4sbackup` 书库备份（含图片、分类、标签），仍可恢复旧版 ZIP 备份。文章 ZIP 用书库的 **+** 导入，不会触发整库恢复。
 
 #### 分类与标签
 
@@ -201,7 +229,7 @@ app/src/main/java/dev/pr1tea/foursunflower/
 ``` bash
 adb install -r -t app/build/outputs/apk/debug/app-debug.apk
 adb install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-adb shell am instrument -w dev.pr1tea.foursunflower.test/androidx.test.runner.AndroidJUnitRunner
+adb shell am instrument -w dev.pr1tea.foursunflower.debug.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
 测试覆盖 Markdown
@@ -210,7 +238,7 @@ DAO、Repository 行为、外部 Intent URI 提取和各语言资源解析。
 
 ### 已知限制
 
--   不支持 Markdown 图片语法（`![](...)`），图片不会显示。
+-   图片只读取同一文章 ZIP 内的相对路径；外部地址、缺失或无法解码的图片显示替代文字。
 -   不支持 HTML 区块、表格、脚注、任务列表或缩进式嵌套列表。
 -   没有网络功能，不支持网址导入或 RSS。
 -   分类和标签暂不支持手动排序。
@@ -263,7 +291,7 @@ Google 没有隶属关系，也未获得 Google 认可或赞助。
 ## English
 
 4Sunflower is an offline-first Markdown reader for Android. Import
-`.md`, `.markdown`, and `.mdx` files, then read and organise them in
+`.md`, `.markdown`, `.mdx` files or illustrated article ZIPs, then read and organise them in
 your own library.
 
 > A good document should still open ten years from now.
@@ -280,7 +308,7 @@ your own library.
 
 -   Built-in file picker powered by Android Storage Access Framework.
 -   Import files from other apps using **Open with** or **Share**.
--   Supports `.md`, `.markdown`, and `.mdx` files, up to 10 MB per file.
+-   Supports `.md`, `.markdown`, and `.mdx` files up to 10 MiB, and single-article ZIPs.
 -   Imported files are copied into app-private storage and named by
     their content SHA-256.
 -   Duplicate content is detected automatically. Re-importing the same
@@ -294,7 +322,19 @@ your own library.
 -   Sort by recently read, recently imported, or title.
 -   Recently read section with relative timestamps.
 -   Document cards show the title, category colour, and tags.
--   Export the library as a ZIP backup and restore it later.
+-   Export or restore a `.4sbackup` library in Settings, including images, categories and tags. Older ZIP backups can still be restored. Import article ZIPs with **+** in the library instead.
+
+#### Illustrated article ZIPs
+
+Zip the files themselves, without a containing folder. Include exactly one UTF-8 Markdown file at the root. Reference images as `![Sunflowers](./sunflower.png)` or `![Leaf](./images/leaf.jpg)`. PNG, JPEG, WebP and GIF are displayed as still images. The archive is stored intact, deduplicated by its bytes and decoded on demand. Both compressed and expanded sizes are limited to 64 MiB, with up to 512 entries.
+
+Optional root-level `metadata.json` (64 KiB maximum):
+
+```json
+{"title":"Sunflowers","author":"Lin","date":"2026-07-01","category":"Plants","tags":["Summer","Field notes"]}
+```
+
+All fields are optional. The title falls back to the first heading, then the filename. Author and date appear at the start of the article. Existing categories and tags are reused by name (up to 32 tags per import).
 
 #### Categories and tags
 
@@ -469,7 +509,7 @@ APKs and run instrumentation manually:
 ``` bash
 adb install -r -t app/build/outputs/apk/debug/app-debug.apk
 adb install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-adb shell am instrument -w dev.pr1tea.foursunflower.test/androidx.test.runner.AndroidJUnitRunner
+adb shell am instrument -w dev.pr1tea.foursunflower.debug.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
 Coverage includes Markdown parsing, import rules, file storage, sorting,
@@ -479,8 +519,7 @@ per-locale resource resolution.
 
 ### Known limitations
 
--   Markdown image syntax (`![](...)`) is not supported; images will not
-    render.
+-   Only relative image paths inside the same article ZIP are loaded. External, missing or unreadable images fall back to alternate text.
 -   HTML blocks, tables, footnotes, task lists, and indented nested
     lists are not supported.
 -   No networking, URL import, or RSS.

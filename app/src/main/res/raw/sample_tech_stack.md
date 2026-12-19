@@ -1,5 +1,7 @@
 # 4Sunflower Tech Stack
 
+![Sunflowers · 向日葵 · ひまわり](./sunflower.png)
+
 This built-in article documents the app in four languages.
 Scroll to the language you prefer, or use the table of contents.
 
@@ -52,6 +54,8 @@ Because it is pure Kotlin, every parsing test runs on the JVM without a device.
 - The database stores only the file name, never an absolute path, so backups and reinstalls do not break references.
 
 ### Import
+
+The illustration above lives beside `article.md` and `metadata.json` in this article ZIP. Write `![Sunflowers](./sunflower.png)` to display it offline. A `.4sbackup` file is a whole library, restored in Settings.
 
 - The Storage Access Framework picks local files.
 - `ACTION_VIEW` and `ACTION_SEND` let other apps open or share a document with 4Sunflower.
@@ -120,6 +124,8 @@ Because it is pure Kotlin, every parsing test runs on the JVM without a device.
 
 ### 汇入
 
+开头的插图和 `article.md`、`metadata.json` 放在同一个 ZIP 的根目录。写下 `![向日葵](./sunflower.png)` 就能离线显示图片。`.4sbackup` 是整座书库的备份，请从设置恢复。
+
 - 以 Storage Access Framework 选取本机文件。
 - 支援 `ACTION_VIEW` 与 `ACTION_SEND`，其他 App 可以「用 4Sunflower 开启」或分享文件。
 - 汇入时立即复制，因此不依赖临时 URI 持续有效。
@@ -187,6 +193,8 @@ Because it is pure Kotlin, every parsing test runs on the JVM without a device.
 
 ### 匯入
 
+開頭的插圖和 `article.md`、`metadata.json` 都放在 ZIP 根目錄。寫下 `![向日葵](./sunflower.png)` 即可離線顯示圖片。`.4sbackup` 是整個書庫的備份，請從設定還原。
+
 - 以 Storage Access Framework 選取本機檔案。
 - 支援 `ACTION_VIEW` 與 `ACTION_SEND`，其他 App 可以「用 4Sunflower 開啟」或分享文件。
 - 匯入時立即複製，因此不依賴臨時 URI 持續有效。
@@ -253,6 +261,8 @@ Because it is pure Kotlin, every parsing test runs on the JVM without a device.
 - データベースにはファイル名だけを保存し、絶対パスは保存しません。バックアップや再インストールで参照が壊れないためです。
 
 ### 読み込み
+
+冒頭の画像は `article.md`、`metadata.json` と同じ ZIP の直下にあります。`![ひまわり](./sunflower.png)` でオフライン表示できます。`.4sbackup` はライブラリ全体のバックアップです。設定から復元してください。
 
 - Storage Access Framework で端末内のファイルを選択します。
 - `ACTION_VIEW` と `ACTION_SEND` に対応し、他のアプリから「4Sunflower で開く」や共有ができます。

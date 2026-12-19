@@ -69,7 +69,8 @@ class LibraryStorage(
      * @throws EmptyFileException 檔案為空
      * @throws IOException 讀寫失敗
      */
-    suspend fun stage(input: InputStream): StagedFile = withContext(Dispatchers.IO) {
+    suspend fun stage(input: InputStream, zip: Boolean = false): StagedFile = withContext(Dispatchers.IO) {
+        val limit = if (zip) ImportRules.MAX_ZIP_BYTES else maxFileSizeBytes
         ensureDirectory()
         val tempFile = File(rootDirectory, TEMP_PREFIX + UUID.randomUUID())
         val digest = MessageDigest.getInstance("SHA-256")
@@ -83,7 +84,7 @@ class LibraryStorage(
                         val read = source.read(buffer)
                         if (read < 0) break
                         size += read
-                        if (size > maxFileSizeBytes) throw FileTooLargeException(maxFileSizeBytes)
+                        if (size > limit) throw FileTooLargeException(limit)
                         digest.update(buffer, 0, read)
                         output.write(buffer, 0, read)
                     }

@@ -20,6 +20,7 @@ fun List<Inline>.plainText(): String = joinToString("") { inline ->
         is Inline.Strong -> inline.children.plainText()
         is Inline.Emphasis -> inline.children.plainText()
         is Inline.Link -> inline.children.plainText()
+        is Inline.Image -> inline.alt
     }
 }
 

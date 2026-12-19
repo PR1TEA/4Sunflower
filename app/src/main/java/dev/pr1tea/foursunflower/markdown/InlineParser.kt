@@ -4,9 +4,10 @@
 package dev.pr1tea.foursunflower.markdown
 
 import dev.pr1tea.foursunflower.markdown.model.Inline
+import dev.pr1tea.foursunflower.markdown.model.plainText
 
 /**
- * 行內層解析：處理粗體、斜體、行內程式碼、連結與反斜線轉義。
+ * 行內層解析：處理粗體、斜體、行內程式碼、連結、圖片與反斜線轉義。
  *
  * 作法是單趟掃描加遞迴下降，不支援完整的 CommonMark 分隔符號配對規則；
  * 無法配對的分隔符號一律視為普通文字，藉此避免產生突兀的殘留符號。
@@ -61,8 +62,12 @@ internal class InlineParser {
                     }
                 }
 
-                '[' -> {
-                    val consumed = link(text, index, end, out) { flush(literal, out) }
+                '[', '!' -> {
+                    val image = ch == '!'
+                    val open = if (image) index + 1 else index
+                    val consumed = if (open < end && text[open] == '[') {
+                        link(text, open, end, image, out) { flush(literal, out) }
+                    } else -1
                     if (consumed < 0) {
                         literal.append(ch)
                         index++
@@ -119,6 +124,7 @@ internal class InlineParser {
         text: String,
         open: Int,
         end: Int,
+        image: Boolean,
         out: MutableList<Inline>,
         flush: () -> Unit,
     ): Int {
@@ -127,6 +133,7 @@ internal class InlineParser {
         var index = open
         while (index < end) {
             when (text[index]) {
+                '\\' -> index++
                 '[' -> depth++
                 ']' -> {
                     depth--
@@ -147,6 +154,7 @@ internal class InlineParser {
         index = closingBracket + 2
         while (index < end) {
             when (text[index]) {
+                '\\' -> index++
                 '(' -> parenDepth++
                 ')' -> {
                     parenDepth--
@@ -166,8 +174,18 @@ internal class InlineParser {
         parseRange(text, open + 1, closingBracket, label)
 
         flush()
-        out += Inline.Link(destination = destination, children = mergeAdjacentText(label))
+        out += if (image) {
+            Inline.Image(destination = imageDestination(destination), alt = label.plainText())
+        } else {
+            Inline.Link(destination = destination, children = mergeAdjacentText(label))
+        }
         return closingParen + 1
+    }
+
+    private fun imageDestination(raw: String): String {
+        // 圖片標題不是檔名的一部分；角括號可包住含空格的路徑。
+        val path = raw.replace(IMAGE_TITLE, "").removeSurrounding("<", ">")
+        return path.replace("\\(", "(").replace("\\)", ")")
     }
 
     private fun flush(literal: StringBuilder, out: MutableList<Inline>) {
@@ -233,6 +251,7 @@ internal class InlineParser {
     }
 
     private companion object {
+        val IMAGE_TITLE = Regex("""\s+(?:"[^"]*"|'[^']*'|\([^()]*\))$""")
         val ESCAPABLE = "\\`*_{}[]()#+-.!>~|".toSet()
     }
 }
