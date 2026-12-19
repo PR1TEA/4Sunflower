@@ -89,10 +89,16 @@ article.zip
 
 需要 Android 12 或更高版本。界面有简体中文、繁體中文、English 和日本語，可以跟随系统，也可以在设置里单独选。浅色和深色模式也一样。
 
-仓库里有一份已经签名的 [v0.1.0 APK](releases/v0.1/4Sunflower-v0.1.0.apk)，以及对应的[发行说明](releases/v0.1/4Sunflower-v0.1.0-Release-Notes.md)和 [SHA-256 校验文件](releases/v0.1/SHA256SUMS.txt)。上面介绍的是当前源码，文章 ZIP 和 `.4sbackup` 是这份 APK 发布以后才加的。要用这两项功能，请从源码构建。
+**如果手机上还装着 v0.1.0，先别卸载。** 旧版的签名密钥丢失了。v0.2.0 沿用了原来的包名，但换了签名。Android 会拒绝覆盖安装，两个正式版也不能并存。安装被拒绝不会清掉旧书库，卸载旧版才会。
+
+1. 在旧版「设置」里导出书库，把 ZIP 存到「下载」目录或电脑上。确认备份成功、文件可读，再卸载旧版。
+2. 安装 [4Sunflower v0.2.0](releases/v0.2/4Sunflower-v0.2.0.apk)。第一次使用可以直接从这一步开始。
+3. 要找回旧书库，进新版「设置」导入刚才的 ZIP。不要用书库里的「+」。恢复会替换整个书库，所以先恢复，再导入新文章。
+
+旧备份包含文章、分类和标签，不含阅读位置、字号、行距、主题和应用内语言设置。卸载不会删除你自己保留的原始文件。详情见[发行说明](releases/v0.2/4Sunflower-v0.2.0-Release-Notes.md)和 [SHA-256 校验文件](releases/v0.2/SHA256SUMS.txt)。
 
 ```sh
-adb install releases/v0.1/4Sunflower-v0.1.0.apk
+adb install releases/v0.2/4Sunflower-v0.2.0.apk
 ```
 
 ### 如果你想改一改
@@ -166,7 +172,11 @@ The app doesn’t request network access. Its private library and database are e
 
 You’ll need Android 12 or later. The interface supports English, Simplified Chinese, Traditional Chinese and Japanese. Language and light or dark mode can follow the system or be set in the app.
 
-The signed [v0.1.0 APK](releases/v0.1/4Sunflower-v0.1.0.apk), [release notes](releases/v0.1/4Sunflower-v0.1.0-Release-Notes.md) and [checksums](releases/v0.1/SHA256SUMS.txt) are in the repository. That APK predates article ZIPs and `.4sbackup`. For those features, build the current source with JDK 25, Android SDK 37 and the included Gradle wrapper.
+**If you have v0.1.0, back up before uninstalling it.** The original signing key was lost. The package name is unchanged, so Android refuses an in-place update and the two releases cannot coexist. A rejected update leaves your library intact. Uninstalling deletes the private copy.
+
+Export the old library in Settings. Save its ZIP in Downloads or on a computer and check that it opens before uninstalling v0.1.0. Install the signed [v0.2.0 APK](releases/v0.2/4Sunflower-v0.2.0.apk), then restore the ZIP in Settings, not with **+**. Do this before importing new articles: restore replaces the library. The backup includes articles, categories and tags, but not reading positions or preferences. New users can install the APK directly.
+
+See the [release notes](releases/v0.2/4Sunflower-v0.2.0-Release-Notes.md) and [checksums](releases/v0.2/SHA256SUMS.txt). To build from source, use JDK 25, Android SDK 37 and the included Gradle wrapper.
 
 ```sh
 ./gradlew :app:assembleDebug
