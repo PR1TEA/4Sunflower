@@ -14,17 +14,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -41,11 +38,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.pr1tea.foursunflower.R
 import dev.pr1tea.foursunflower.data.repository.CategoryRepository
@@ -54,6 +49,7 @@ import dev.pr1tea.foursunflower.data.repository.TagRepository
 import dev.pr1tea.foursunflower.domain.model.Document
 import dev.pr1tea.foursunflower.domain.model.DocumentFilter
 import dev.pr1tea.foursunflower.domain.model.DocumentSort
+import dev.pr1tea.foursunflower.ui.common.DocumentFilterChip
 import dev.pr1tea.foursunflower.ui.common.TagFilterRow
 
 /**
@@ -134,7 +130,7 @@ fun LibraryScreen(
             modifier = Modifier.padding(horizontal = 20.dp),
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
         Row(
             modifier = Modifier
@@ -190,12 +186,9 @@ fun LibraryScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
-
         FilterRow(selected = filter, onSelect = { filter = it })
 
         if (tags.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(8.dp))
             TagFilterRow(
                 tags = tags,
                 selectedTagId = selectedTagId,
@@ -214,7 +207,7 @@ fun LibraryScreen(
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 if (recentIds.isNotEmpty()) {
                     item(key = "recent-title") {
@@ -267,7 +260,7 @@ private fun LibraryHeader(onImportClick: () -> Unit) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(R.string.app_name),
-                style = MaterialTheme.typography.headlineSmall,
+                style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onBackground,
             )
             Spacer(modifier = Modifier.height(2.dp))
@@ -280,10 +273,10 @@ private fun LibraryHeader(onImportClick: () -> Unit) {
 
         FilledIconButton(
             onClick = onImportClick,
-            shape = CircleShape,
+            shape = MaterialTheme.shapes.medium,
             colors = IconButtonDefaults.filledIconButtonColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                contentColor = MaterialTheme.colorScheme.onSurface,
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             ),
         ) {
             Icon(
@@ -331,37 +324,30 @@ private fun SearchField(
             }
         },
         singleLine = true,
-        shape = RoundedCornerShape(28.dp),
+        shape = MaterialTheme.shapes.medium,
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            focusedContainerColor = MaterialTheme.colorScheme.surface,
             unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            focusedBorderColor = Color.Transparent,
-            unfocusedBorderColor = Color.Transparent,
+            focusedBorderColor = MaterialTheme.colorScheme.primary,
+            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
         ),
     )
 }
 
 @Composable
 private fun FilterRow(selected: LibraryFilter, onSelect: (LibraryFilter) -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp),
+    LazyRow(
+        modifier = Modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(horizontal = 20.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        LibraryFilter.entries.forEach { filter ->
-            FilterChip(
+        items(LibraryFilter.entries) { filter ->
+            DocumentFilterChip(
+                label = stringResource(filter.labelRes),
                 selected = filter == selected,
                 onClick = { onSelect(filter) },
-                label = { Text(text = stringResource(filter.labelRes)) },
-                shape = RoundedCornerShape(50),
-                border = null,
-                colors = FilterChipDefaults.filterChipColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                ),
+                selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
             )
         }
     }
@@ -369,12 +355,18 @@ private fun FilterRow(selected: LibraryFilter, onSelect: (LibraryFilter) -> Unit
 
 @Composable
 private fun SectionTitle(text: String) {
-    Text(
-        text = text,
+    Row(
         modifier = Modifier.padding(top = 4.dp, bottom = 2.dp),
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.secondary,
+        )
+        HorizontalDivider(modifier = Modifier.weight(1f))
+    }
 }
 
 @Composable

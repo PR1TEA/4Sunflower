@@ -3,6 +3,7 @@
 
 package dev.pr1tea.foursunflower.ui.library
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -22,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -44,13 +46,16 @@ fun DocumentCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
+            .clip(MaterialTheme.shapes.medium)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick),
+        shape = MaterialTheme.shapes.medium,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             contentColor = MaterialTheme.colorScheme.onSurface,
         ),
     ) {
-        Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp)) {
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
             Text(
                 text = document.title,
                 style = MaterialTheme.typography.titleMedium,
@@ -58,10 +63,10 @@ fun DocumentCard(
                 overflow = TextOverflow.Ellipsis,
             )
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(6.dp))
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                CategoryLabel(document = document, modifier = Modifier.weight(1f))
+                CategoryLabel(document = document, modifier = Modifier.weight(1f).padding(end = 8.dp))
 
                 document.lastOpenedAt?.let { timestamp ->
                     Text(
@@ -88,7 +93,7 @@ private fun CategoryLabel(document: Document, modifier: Modifier = Modifier) {
         if (category != null) {
             Spacer(
                 modifier = Modifier
-                    .size(6.dp)
+                    .size(8.dp)
                     .background(Color(category.colorArgb), CircleShape),
             )
             Spacer(modifier = Modifier.width(6.dp))
@@ -114,7 +119,7 @@ private fun TagsLabel(document: Document) {
     Text(
         text = label,
         style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = MaterialTheme.colorScheme.secondary,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
     )

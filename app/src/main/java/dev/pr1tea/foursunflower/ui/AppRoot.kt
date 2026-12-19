@@ -17,6 +17,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -32,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import dev.pr1tea.foursunflower.R
 import dev.pr1tea.foursunflower.data.files.ContentUriImporter
 import dev.pr1tea.foursunflower.data.repository.CategoryRepository
@@ -259,9 +261,16 @@ fun AppRoot(
 
 @Composable
 private fun HomeNavigationBar(selected: HomeTab, onSelect: (HomeTab) -> Unit) {
-    NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+    val itemColors = NavigationBarItemDefaults.colors(
+        selectedTextColor = MaterialTheme.colorScheme.secondary,
+    )
+    NavigationBar(
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        tonalElevation = 0.dp,
+    ) {
         NavigationBarItem(
             selected = selected == HomeTab.Library,
+            colors = itemColors,
             onClick = { onSelect(HomeTab.Library) },
             icon = {
                 Icon(
@@ -273,6 +282,7 @@ private fun HomeNavigationBar(selected: HomeTab, onSelect: (HomeTab) -> Unit) {
         )
         NavigationBarItem(
             selected = selected == HomeTab.Tags,
+            colors = itemColors,
             onClick = { onSelect(HomeTab.Tags) },
             icon = {
                 Icon(
@@ -284,6 +294,7 @@ private fun HomeNavigationBar(selected: HomeTab, onSelect: (HomeTab) -> Unit) {
         )
         NavigationBarItem(
             selected = selected == HomeTab.Categories,
+            colors = itemColors,
             onClick = { onSelect(HomeTab.Categories) },
             icon = {
                 Icon(
@@ -295,6 +306,7 @@ private fun HomeNavigationBar(selected: HomeTab, onSelect: (HomeTab) -> Unit) {
         )
         NavigationBarItem(
             selected = selected == HomeTab.Settings,
+            colors = itemColors,
             onClick = { onSelect(HomeTab.Settings) },
             icon = {
                 Icon(

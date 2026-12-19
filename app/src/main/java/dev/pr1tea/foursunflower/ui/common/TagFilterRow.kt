@@ -6,15 +6,18 @@ package dev.pr1tea.foursunflower.ui.common
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.pr1tea.foursunflower.R
@@ -39,7 +42,7 @@ fun TagFilterRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         item(key = "all-tags") {
-            TagChip(
+            DocumentFilterChip(
                 label = stringResource(R.string.filter_all_tags),
                 selected = selectedTagId == null,
                 onClick = { onSelectTag(null) },
@@ -47,7 +50,7 @@ fun TagFilterRow(
         }
 
         items(tags, key = { it.id }) { tag ->
-            TagChip(
+            DocumentFilterChip(
                 label = tag.name,
                 selected = tag.id == selectedTagId,
                 onClick = { onSelectTag(tag.id) },
@@ -57,18 +60,34 @@ fun TagFilterRow(
 }
 
 @Composable
-private fun TagChip(label: String, selected: Boolean, onClick: () -> Unit) {
+internal fun DocumentFilterChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    selectedContainerColor: Color = MaterialTheme.colorScheme.primaryContainer,
+    selectedLabelColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
+) {
     FilterChip(
         selected = selected,
         onClick = onClick,
         label = { Text(text = label) },
-        shape = RoundedCornerShape(50),
+        leadingIcon = if (selected) {
+            {
+                Icon(
+                    painter = painterResource(R.drawable.ic_check),
+                    contentDescription = null,
+                    modifier = Modifier.size(FilterChipDefaults.IconSize),
+                    tint = selectedLabelColor,
+                )
+            }
+        } else null,
+        shape = MaterialTheme.shapes.small,
         border = null,
         colors = FilterChipDefaults.filterChipColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            selectedContainerColor = selectedContainerColor,
+            selectedLabelColor = selectedLabelColor,
         ),
     )
 }
