@@ -1,284 +1,133 @@
-# 4Sunflower Tech Stack
-
-![Sunflowers · 向日葵 · ひまわり](./sunflower.png)
-
-This built-in article documents the app in four languages.
-Scroll to the language you prefer, or use the table of contents.
-
-## English
-
-This built-in article doubles as a sample document. It shows how the reader renders headings, lists, quotes, code blocks and links — and documents the stack behind it.
-
-### What this app is
-
-4Sunflower is an offline-first Markdown reader built for long-form reading. It does not edit files, does not use a WebView, and needs no network connection.
-
-> A reader should present what was written, not take ownership of it.
-
-### Language and UI
-
-- **Kotlin 2.2.10** — the only programming language in the project.
-- **Jetpack Compose** (BOM 2026.02.01) with **Material 3 1.4.0** — the whole interface is composable; there are no XML layouts.
-- **One Activity** — `MainActivity` only wires dependencies and receives external intents. Navigation is Compose state.
-- **No AppCompat** — the in-app language switch overrides the locale in `attachBaseContext`, so no extra framework is needed.
-
-### Build environment
-
-- Android Gradle Plugin **9.5.2** with built-in Kotlin support
-- Gradle **9.6.0**, JDK **25**
-- compileSdk and targetSdk **37**, minSdk **31**
-- Versions are managed in `gradle/libs.versions.toml`
-
-### Markdown parsing
-
-The parser lives in the `markdown` package and has no Android dependency:
-
-- `BlockParser` is a line-based state machine for headings, lists, quotes, fenced code blocks and thematic breaks.
-- `InlineParser` scans characters for bold, italic, inline code, links and backslash escapes.
-- The AST is made of two sealed interfaces: `Block` and `Inline`.
-
-Because it is pure Kotlin, every parsing test runs on the JVM without a device.
-
-### Rendering
-
-`ui/markdown` maps the AST to composables:
-
-- `BlockComposables` handles each block type with an exhaustive `when`, so adding a block type breaks the build until it is rendered.
-- `InlineText` builds an `AnnotatedString`; links use the official `LinkAnnotation.Url`.
-- `MarkdownContent` uses `LazyColumn`, so long articles only measure the blocks that are visible.
-
-### Data and storage
-
-- **Room 2.8.5** with **KSP 2.3.14** stores documents, categories and tags.
-- Imported files are copied to `filesDir/library/` and named by their **SHA-256**, which makes duplicate detection and path safety trivial.
-- The database stores only the file name, never an absolute path, so backups and reinstalls do not break references.
-
-### Import
-
-The illustration above lives beside `article.md` and `metadata.json` in this article ZIP. Write `![Sunflowers](./sunflower.png)` to display it offline. A `.4sbackup` file is a whole library, restored in Settings.
-
-- The Storage Access Framework picks local files.
-- `ACTION_VIEW` and `ACTION_SEND` let other apps open or share a document with 4Sunflower.
-- Imports are copied immediately, so the app never depends on a temporary URI staying valid.
-
-### Localization
-
-- English, Simplified Chinese, Traditional Chinese and Japanese.
-- Strings live in `values/`, `values-b+zh+Hans/`, `values-b+zh+Hant/` and `values-ja/`.
-- A unit test compares keys and format arguments across all four locales.
-
-### Testing
-
-- JVM tests cover parsing, import rules, file storage, sorting, relative time and typography scaling.
-- Instrumented tests cover the Room DAOs, the repositories, URI extraction and per-locale resource resolution.
-
----
+# 4Sunflower
 
 ## 简体中文
 
-这篇内置文章同时是示例文档：它展示阅读器如何呈现标题、列表、引用、代码区块与链接，也记录了这个 App 背后的技术选择。
+如果你刚装好 4Sunflower，或许会觉得有些奇怪。明明一篇文章都没导入，书库里怎么就有了一篇？
 
-### 这是什么
+就是你正在看的这篇。
 
-4Sunflower 是一个为长篇阅读而做的离线 Markdown 阅读器。它不编辑文件、不使用 WebView，也不需要任何网络连线。
+它和你自己写的 Markdown 文件没什么区别。你可以给它换个分类，加几个标签，当然，也可以把它删掉。
 
-> 阅读器应该把写好的内容呈现好，而不是把内容变成自己的格式。
+不过，如果你把它删了，退出软件，过一会儿再打开，估计会发现它又回来了。
 
-### 语言与界面
+这是因为 4Sunflower 启动时检查的是「书库里有没有文章」，而不是「你以前有没有看过这篇文章」。所以，只要你先导入一篇自己的文章，再把这篇删掉，它就不会回来了。除非你把自己的文章也删了。
 
-- **Kotlin 2.2.10** —— 专案唯一的程式语言。
-- **Jetpack Compose**（BOM 2026.02.01）搭配 **Material 3 1.4.0**：整个界面都是 composable，没有 XML 版面。
-- **单一 Activity** —— `MainActivity` 只负责接线与接收外部 Intent，画面切换由 Compose 状态驱动。
-- **不使用 AppCompat** —— App 内的语言切换在 `attachBaseContext` 覆写 locale，不需要额外的框架。
+### 关于这几行字
 
-### 建置环境
+你或许用过 Markdown。即便没用过，下面这行字应该也不难看懂。
 
-- Android Gradle Plugin **9.5.2**，使用内建 Kotlin 支援
-- Gradle **9.6.0**、JDK **25**
-- compileSdk 与 targetSdk **37**、minSdk **31**
-- 版本统一管理于 `gradle/libs.versions.toml`
+```markdown
+### 关于这几行字
+```
 
-### Markdown 解析
+往上翻一点，你会看到一模一样的几个字。只不过前面的三个井号不见了，字也大了一些。
 
-解析器位于 `markdown` 套件，与 Android 完全解耦：
+如果你打开目录，还能在那里找到它。
 
-- `BlockParser` 是逐行的状态机，处理标题、清单、引用、围栏代码区块与分隔线。
-- `InlineParser` 以字元扫描处理粗体、斜体、行内程序码、链接与反斜线转义。
-- AST 由两个 sealed interface 组成：`Block` 与 `Inline`。
+在 4Sunflower 里，负责认出这三个井号的那部分代码叫作 `BlockParser`。至于一段话里哪些字要加粗，哪些是链接，则交给 `InlineParser` 处理。两者都是用 Kotlin 写的。
 
-因为它是纯 Kotlin，所有解析测试都能在 JVM 上执行，不需要装置。
+接下来，Jetpack Compose 把标题和段落显示在屏幕上。目录也用到了刚才认出来的那些标题，倒不必为了做个目录，再把整篇文章读一遍。
 
-### 渲染
+说了这么多，其实你刚才已经把这几个小东西都试了一遍。
 
-`ui/markdown` 把 AST 对应到 composable：
+### 关于文件名
 
-- `BlockComposables` 用穷尽的 `when` 处理每种区块，新增区块型别时编译会失败，直到补上渲染。
-- `InlineText` 产生 `AnnotatedString`，链接使用官方的 `LinkAnnotation.Url`。
-- `MarkdownContent` 使用 `LazyColumn`，长文章只量测可见的区块。
+假如你把 `article.md` 改名为 `article-2.md`，再导入一次，书库里会有几篇文章？
 
-### 资料与储存
+一篇。
 
-- **Room 2.8.5** 搭配 **KSP 2.3.14** 储存文件、分类与标签。
-- 汇入的文件会复制到 `filesDir/library/`，档名是内容的 **SHA-256**，去重与路径安全都因此变得简单。
-- 资料库只存档名、不存绝对路径，备份还原或重新安装都不会让参照失效。
+4Sunflower 会计算文件内容的 SHA-256。改个文件名，里面的东西又没变。倒是你随手改了一个标点符号，重新保存，书库里就会多出一篇文章。
 
-### 汇入
+顺便说一句，导入 ZIP 时，算的是整个压缩包的 SHA-256。哪怕正文一个字也没动，重新压缩以后，得到的也可能是另一个文件。
 
-开头的插图和 `article.md`、`metadata.json` 放在同一个 ZIP 的根目录。写下 `![向日葵](./sunflower.png)` 就能离线显示图片。`.4sbackup` 是整座书库的备份，请从设置恢复。
-
-- 以 Storage Access Framework 选取本机文件。
-- 支援 `ACTION_VIEW` 与 `ACTION_SEND`，其他 App 可以「用 4Sunflower 开启」或分享文件。
-- 汇入时立即复制，因此不依赖临时 URI 持续有效。
-
-### 多语言
-
-- 支援英文、简体中文、繁体中文与日文。
-- 字串分别位于 `values/`、`values-b+zh+Hans/`、`values-b+zh+Hant/` 与 `values-ja/`。
-- 单元测试会比对四个语系的 key 与格式参数是否一致。
-
-### 测试
-
-- JVM 测试涵盖解析、汇入规则、档案储存、排序、相对时间与字级缩放。
-- Instrumentation 测试涵盖 Room DAO、Repository、URI 抽取与各语系的资源解析。
-
----
+如果你只是想找个地方看自己写的东西，读到这里就够了。回到书库，点一下右上角的「+」，选一篇文章试试吧。
 
 ## 繁體中文
 
-這篇內建文章同時是示例文件：它展示閱讀器如何呈現標題、清單、引用、程式碼區塊與連結，也記錄了這個 App 背後的技術選擇。
+剛裝好 4Sunflower，明明什麼都還沒匯入，書庫裡怎麼就有了一篇文章？
 
-### 這是什麼
+就是你正在看的這篇。
 
-4Sunflower 是一個為長篇閱讀而做的離線 Markdown 閱讀器。它不編輯檔案、不使用 WebView，也不需要任何網路連線。
+你可以替它換個分類、加幾個標籤，當然，也可以把它刪掉。不過，假如書庫裡只剩這一篇，下次啟動時它又會跑回來。
 
-> 閱讀器應該把寫好的內容呈現好，而不是把內容變成自己的格式。
+原因很簡單。4Sunflower 檢查的是「書庫裡有沒有文章」，而不是「你以前有沒有看過這篇文章」。先匯入一篇自己的文章，再把這篇刪掉就行了。
 
-### 語言與介面
+### 關於這幾行字
 
-- **Kotlin 2.2.10** —— 專案唯一的程式語言。
-- **Jetpack Compose**（BOM 2026.02.01）搭配 **Material 3 1.4.0**：整個介面都是 composable，沒有 XML 版面。
-- **單一 Activity** —— `MainActivity` 只負責接線與接收外部 Intent，畫面切換由 Compose 狀態驅動。
-- **不使用 AppCompat** —— App 內的語言切換在 `attachBaseContext` 覆寫 locale，不需要額外的框架。
+```markdown
+### 關於這幾行字
+```
 
-### 建置環境
+往上看一點，同樣的幾個字，前面的三個井字號不見了，字也大了一些。打開目錄，還能在那裡找到它。
 
-- Android Gradle Plugin **9.5.2**，使用內建 Kotlin 支援
-- Gradle **9.6.0**、JDK **25**
-- compileSdk 與 targetSdk **37**、minSdk **31**
-- 版本統一管理於 `gradle/libs.versions.toml`
+認出標題的是 `BlockParser`，段落裡的粗體和連結則由 `InlineParser` 處理。兩者都用 Kotlin 編寫。接下來，Jetpack Compose 負責把它們顯示在螢幕上。目錄沿用剛才辨認出來的標題，不必再讀一次全文。
 
-### Markdown 解析
+### 關於檔名
 
-解析器位於 `markdown` 套件，與 Android 完全解耦：
+把 `article.md` 改名為 `article-2.md` 再匯入一次，書庫裡會有幾篇文章？
 
-- `BlockParser` 是逐行的狀態機，處理標題、清單、引用、圍欄程式碼區塊與分隔線。
-- `InlineParser` 以字元掃描處理粗體、斜體、行內程式碼、連結與反斜線轉義。
-- AST 由兩個 sealed interface 組成：`Block` 與 `Inline`。
+一篇。
 
-因為它是純 Kotlin，所有解析測試都能在 JVM 上執行，不需要裝置。
+4Sunflower 計算的是檔案內容的 SHA-256。改了檔名，內容又沒變。倒是你隨手改了一個標點符號，重新儲存再匯入，書庫裡就會多出一篇文章。
 
-### 渲染
+如果匯入的是 ZIP，算的就是整個壓縮檔。即使正文一個字也沒改，重新壓縮後，結果也可能不同。
 
-`ui/markdown` 把 AST 對應到 composable：
+## English
 
-- `BlockComposables` 用窮盡的 `when` 處理每種區塊，新增區塊型別時編譯會失敗，直到補上渲染。
-- `InlineText` 產生 `AnnotatedString`，連結使用官方的 `LinkAnnotation.Url`。
-- `MarkdownContent` 使用 `LazyColumn`，長文章只量測可見的區塊。
+You’ve just installed 4Sunflower. You haven’t imported a thing. So what’s an article doing in your library?
 
-### 資料與儲存
+You’re reading it.
 
-- **Room 2.8.5** 搭配 **KSP 2.3.14** 儲存文件、分類與標籤。
-- 匯入的文件會複製到 `filesDir/library/`，檔名是內容的 **SHA-256**，去重與路徑安全都因此變得簡單。
-- 資料庫只存檔名、不存絕對路徑，備份還原或重新安裝都不會讓參照失效。
+You can give it a category, add a few tags or delete it. If it was the only article in the library, though, you’ll see it again the next time you start the app.
 
-### 匯入
+That’s because 4Sunflower asks “Is the library empty?” rather than “Have you read this before?” Import something of your own first, and you can get rid of this one for good. Unless you delete yours as well.
 
-開頭的插圖和 `article.md`、`metadata.json` 都放在 ZIP 根目錄。寫下 `![向日葵](./sunflower.png)` 即可離線顯示圖片。`.4sbackup` 是整個書庫的備份，請從設定還原。
+### About these words
 
-- 以 Storage Access Framework 選取本機檔案。
-- 支援 `ACTION_VIEW` 與 `ACTION_SEND`，其他 App 可以「用 4Sunflower 開啟」或分享文件。
-- 匯入時立即複製，因此不依賴臨時 URI 持續有效。
+```markdown
+### About these words
+```
 
-### 多語言
+Look just above that line. Same words, slightly larger type, three fewer hash marks. Open the table of contents and there they are again.
 
-- 支援英文、簡體中文、繁體中文與日文。
-- 字串分別位於 `values/`、`values-b+zh+Hans/`、`values-b+zh+Hant/` 與 `values-ja/`。
-- 單元測試會比對四個語系的 key 與格式參數是否一致。
+`BlockParser` recognises the heading. `InlineParser` picks out things like bold text and links within a paragraph. Both are written in Kotlin. Jetpack Compose displays the result. The table of contents uses the headings the parser has already found, so there’s no need to read the whole article again.
 
-### 測試
+### About filenames
 
-- JVM 測試涵蓋解析、匯入規則、檔案儲存、排序、相對時間與字級縮放。
-- Instrumentation 測試涵蓋 Room DAO、Repository、URI 抽取與各語系的資源解析。
+Rename `article.md` to `article-2.md` and import it again. How many articles do you have now?
 
----
+One.
+
+4Sunflower calculates a SHA-256 hash of the file contents. Changing the name makes no difference. Change a comma, on the other hand, and the next import gives you a second article.
+
+For a ZIP, the hash covers the entire archive. You can get a different file just by packing it again, without changing a word of the article.
 
 ## 日本語
 
-この内蔵記事はサンプル文書も兼ねています。リーダーが見出し・リスト・引用・コードブロック・リンクをどう描画するかを示し、同時にこのアプリの技術選択を記録します。
+4Sunflower をインストールしたばかりで、まだ何も読み込んでいないのに、ライブラリに記事が一つあります。
 
-### これは何か
+今読んでいる、この記事です。
 
-4Sunflower は長文読書のためのオフラインファースト Markdown リーダーです。ファイルの編集はせず、WebView も使わず、ネットワーク接続も必要としません。
+カテゴリを変えても、タグを付けても、もちろん削除しても構いません。ただし、ほかに記事が一つもないと、次に起動したときにまた出てきます。
 
-> リーダーは書かれた内容を正しく見せることが仕事で、内容を自分の形式に変えることではありません。
+起動時に確認しているのは「この記事を読んだことがあるか」ではなく、「ライブラリが空かどうか」だからです。先に自分の記事を一つ読み込んでおけば、この記事を削除しても戻ってきません。自分の記事まで消さなければ、ですが。
 
-### 言語と UI
+### この一行について
 
-- **Kotlin 2.2.10** — プロジェクト唯一のプログラミング言語。
-- **Jetpack Compose**（BOM 2026.02.01）と **Material 3 1.4.0**：UI はすべて composable で、XML レイアウトはありません。
-- **単一 Activity** — `MainActivity` は依存関係の接続と外部 Intent の受け取りだけを担当し、画面遷移は Compose の状態で行います。
-- **AppCompat 不使用** — アプリ内の言語切り替えは `attachBaseContext` で locale を上書きするため、追加のフレームワークは不要です。
+```markdown
+### この一行について
+```
 
-### ビルド環境
+少し上を見てください。同じ文なのに、先頭の `#` が三つとも消えて、字が少し大きくなっています。目次を開くと、そこにも同じ文があります。
 
-- Android Gradle Plugin **9.5.2**（組み込み Kotlin）
-- Gradle **9.6.0**、JDK **25**
-- compileSdk / targetSdk **37**、minSdk **31**
-- バージョンは `gradle/libs.versions.toml` で一元管理
+見出しを見つけるのは `BlockParser`、文中の太字やリンクを見分けるのは `InlineParser` です。どちらも Kotlin で書かれています。画面への表示は Jetpack Compose の仕事です。目次には先ほど見つけた見出しを使うので、わざわざ全文を読み直す必要はありません。
 
-### Markdown の解析
+### ファイル名について
 
-パーサーは `markdown` パッケージにあり、Android に依存しません。
+`article.md` を `article-2.md` に改名して、もう一度読み込むと、記事はいくつになるでしょうか。
 
-- `BlockParser` は行単位のステートマシンで、見出し・リスト・引用・コードフェンス・区切り線を処理します。
-- `InlineParser` は文字を走査して、太字・斜体・インラインコード・リンク・バックスラッシュエスケープを処理します。
-- AST は `Block` と `Inline` の 2 つの sealed interface で構成されています。
+一つです。
 
-純粋な Kotlin なので、解析のテストは実機なしで JVM 上で実行できます。
+4Sunflower が SHA-256 を計算するのはファイルの中身です。名前を変えても中身は同じです。ところが、句読点を一つ変えて保存し、もう一度読み込むと、記事が二つになります。
 
-### 描画
-
-`ui/markdown` が AST を composable に対応付けます。
-
-- `BlockComposables` はブロック種別ごとに網羅的な `when` で処理するため、新しい種別を追加すると描画を書くまでコンパイルが通りません。
-- `InlineText` は `AnnotatedString` を組み立て、リンクには公式の `LinkAnnotation.Url` を使います。
-- `MarkdownContent` は `LazyColumn` を使い、長い記事でも表示中のブロックだけを計測します。
-
-### データと保存
-
-- **Room 2.8.5** と **KSP 2.3.14** でドキュメント・カテゴリ・タグを保存します。
-- 読み込んだファイルは `filesDir/library/` にコピーされ、ファイル名は内容の **SHA-256** です。重複判定とパスの安全性がこれで単純になります。
-- データベースにはファイル名だけを保存し、絶対パスは保存しません。バックアップや再インストールで参照が壊れないためです。
-
-### 読み込み
-
-冒頭の画像は `article.md`、`metadata.json` と同じ ZIP の直下にあります。`![ひまわり](./sunflower.png)` でオフライン表示できます。`.4sbackup` はライブラリ全体のバックアップです。設定から復元してください。
-
-- Storage Access Framework で端末内のファイルを選択します。
-- `ACTION_VIEW` と `ACTION_SEND` に対応し、他のアプリから「4Sunflower で開く」や共有ができます。
-- 読み込み時にすぐコピーするため、一時的な URI の有効期限に依存しません。
-
-### 多言語対応
-
-- 英語・簡体字中国語・繁体字中国語・日本語に対応。
-- 文字列は `values/`、`values-b+zh+Hans/`、`values-b+zh+Hant/`、`values-ja/` にあります。
-- 4 つの言語でキーと書式引数が一致するかを単体テストで検証しています。
-
-### テスト
-
-- JVM テスト：解析、読み込みルール、ファイル保存、並び順、相対時刻、文字サイズの拡大。
-- Instrumented テスト：Room DAO、Repository、URI の抽出、ロケールごとのリソース解決。
-
----
-
-Source code is licensed under GNU GPL v3.0. Copyright (C) 2026 PR1TEA.
+ZIP の場合は圧縮ファイル全体が対象です。本文を一文字も変えなくても、圧縮し直しただけで別のファイルになることがあります。

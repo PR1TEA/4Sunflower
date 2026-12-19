@@ -6,7 +6,6 @@ package dev.pr1tea.foursunflower.data.backup
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import dev.pr1tea.foursunflower.R
 import dev.pr1tea.foursunflower.data.files.LibraryStorage
 import dev.pr1tea.foursunflower.data.local.AppDatabase
 import dev.pr1tea.foursunflower.data.local.entity.CategoryEntity
@@ -17,6 +16,8 @@ import dev.pr1tea.foursunflower.data.repository.DefaultImportRepository
 import dev.pr1tea.foursunflower.data.repository.DocumentRepository
 import dev.pr1tea.foursunflower.domain.model.ImportResult
 import dev.pr1tea.foursunflower.markdown.model.plainText
+import dev.pr1tea.foursunflower.testArticleZip
+import dev.pr1tea.foursunflower.testPixel
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -27,7 +28,6 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
-import java.io.ByteArrayOutputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
@@ -121,18 +121,8 @@ class LibraryBackupManagerTest {
     @Test
     fun articleAndBackupCannotBeConfusedAndImagesSurviveRestore() = runBlocking {
         val importer = DefaultImportRepository(sourceStorage, sourceDb.documentDao(), "Untitled")
-        val image = context.resources.openRawResource(R.raw.sample_sunflower).use { it.readBytes() }
-        val article = ByteArrayOutputStream()
-        ZipOutputStream(article).use { zip ->
-            zip.putNextEntry(ZipEntry("article.md"))
-            zip.write("# Heading\n\n![Flower](./sun.png)".toByteArray())
-            zip.putNextEntry(ZipEntry("sun.png"))
-            zip.write(image)
-            zip.putNextEntry(ZipEntry("metadata.json"))
-            zip.write("""{"title":"A","author":"Ada","date":"2026","category":"Plants","tags":["Sun","Sun"]}""".toByteArray())
-        }
-        val bytes = article.toByteArray()
-        val categoryId = sourceDb.categoryDao().insert(CategoryEntity(name = "Plants", color = COLOR))
+        val bytes = testArticleZip()
+        val categoryId = sourceDb.categoryDao().insert(CategoryEntity(name = "Test", color = COLOR))
         val result = importer.import(bytes.inputStream(), "test.ZIP", null) as ImportResult.Imported
         val id = result.documentId
         assertEquals(ImportResult.Duplicate(id), importer.import(bytes.inputStream(), null, "application/zip"))
@@ -151,7 +141,7 @@ class LibraryBackupManagerTest {
         val reader = DocumentRepository(targetDb.documentDao(), targetStorage).openDocument(id)!!
         assertTrue(reader.blocks.plainText().contains("Ada · 2026"))
         ZipFile(reader.imageArchive!!).use { zip ->
-            assertTrue(image.contentEquals(zip.getInputStream(zip.getEntry("sun.png")).readBytes()))
+            assertTrue(testPixel.contentEquals(zip.getInputStream(zip.getEntry("pixel.gif")).readBytes()))
         }
     }
 

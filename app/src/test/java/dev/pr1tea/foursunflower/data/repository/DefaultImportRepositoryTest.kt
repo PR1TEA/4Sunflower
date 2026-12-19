@@ -51,10 +51,10 @@ class DefaultImportRepositoryTest {
     @Test
     fun articleWithoutMetadataUsesHeadingAndKeepsOriginalBytes() = runBlocking {
         setUp()
-        val bytes = archive("readme.MD" to "# 花\n\n![花](./images/花.jpg)", "images/花.jpg" to "image")
+        val bytes = archive("readme.MD" to "# 文档\n\n![图片](./images/图片.jpg)", "images/图片.jpg" to "image")
         val result = repository.import(bytes.inputStream(), null, "application/zip") as ImportResult.Imported
         val row = dao.documents.single()
-        assertEquals("花", row.title)
+        assertEquals("文档", row.title)
         val file = storage.resolve(row.localFileName)
         assertTrue(bytes.contentEquals(file.readBytes()))
         val documents = DocumentRepository(dao, storage)

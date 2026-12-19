@@ -15,7 +15,7 @@ import java.util.zip.ZipOutputStream
 /**
  * 首次啟動的初始化。
  *
- * 目前只做一件事：書庫為空時，把內建的技術棧說明匯入書庫。
+ * 書庫為空時，匯入內建的示例文章。
  * 因為匯入會走 SHA-256 去重，即使重複執行也只會有一份。
  */
 class LibraryBootstrap(
@@ -37,7 +37,6 @@ class LibraryBootstrap(
             }
             add("article.md", R.raw.sample_tech_stack)
             add("metadata.json", R.raw.sample_metadata)
-            add("sunflower.png", R.raw.sample_sunflower)
         }
 
         importRepository.import(
