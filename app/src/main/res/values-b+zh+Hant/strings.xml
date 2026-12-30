@@ -123,7 +123,7 @@
     <!-- 刪除文件 -->
     <string name="document_delete">刪除文件</string>
     <string name="document_delete_title">刪除文件？</string>
-    <string name="document_delete_message">書庫中的這份副本會被刪除，你原本的檔案不受影響。</string>
+    <string name="document_delete_message">將刪除書庫副本，保留原始檔案和註記。</string>
 
     <!-- 排序與目錄 -->
     <string name="sort_label">排序方式</string>
@@ -147,7 +147,7 @@
     <string name="backup_export">匯出書庫</string>
     <string name="backup_import">匯入備份</string>
     <string name="backup_import_confirm_title">匯入備份？</string>
-    <string name="backup_import_confirm_message">目前的書庫會被備份內容取代。</string>
+    <string name="backup_import_confirm_message">還原會取代整個書庫，包含所有註記。舊版備份不包含註記。</string>
     <string name="backup_export_success">已匯出備份</string>
     <string name="backup_export_failed">匯出失敗</string>
     <string name="backup_import_success">已還原備份</string>
@@ -155,4 +155,32 @@
     <string name="backup_import_incompatible">這份備份由不相容的版本建立。</string>
 
     <string name="action_continue">確定</string>
+
+    <string name="nav_notes">註記</string>
+    <string name="notes_title">我的註記</string>
+    <string name="notes_edit">段落註記</string>
+    <string name="notes_general">全文筆記</string>
+    <string name="notes_select">預設選取整段，長按可調整範圍。註記留空時只標示重點。</string>
+    <string name="notes_range">請選取 1 至 32768 個字元。</string>
+    <string name="notes_optional">註記（選填）</string>
+    <string name="notes_author">署名（選填）</string>
+    <string name="notes_highlight">標示重點</string>
+    <string name="notes_delete">刪除這則註記？</string>
+    <string name="notes_import">匯入 .4snote</string>
+    <string name="notes_hint">閱讀時點右上角的鉛筆，標示文字或寫全文筆記。刪除文章後，註記仍會保留。</string>
+    <string name="notes_detached">未關聯原文</string>
+    <string name="notes_all">全選 / 清除</string>
+    <string name="notes_mark">標註文字</string>
+    <string name="notes_open">開啟原文</string>
+    <string name="notes_export">匯出</string>
+    <string name="notes_jump">定位</string>
+    <string name="notes_tap">點選要標註的段落</string>
+    <string name="notes_error">註記傳輸失敗，請檢查檔案格式、大小和存取權限。</string>
+    <string name="notes_matched">書庫中有完全相同的文章。</string>
+    <string name="notes_unmatched">未找到相同檔案。註記會獨立儲存，匯入完全相同的檔案後自動關聯。</string>
+    <string name="notes_merge">匯入 %1$d 則註記？相同 ID 的註記將保留本機版本，包含已有修改。</string>
+    <string name="notes_added">新增 %1$d 則，保留本機版本 %2$d 則。</string>
+    <string name="notes_saved">註記已匯出</string>
+    <string name="notes_selected">已選 %1$d 則，包含引用原文與署名。</string>
+    <string name="notes_share">分享註記</string>
 </resources>

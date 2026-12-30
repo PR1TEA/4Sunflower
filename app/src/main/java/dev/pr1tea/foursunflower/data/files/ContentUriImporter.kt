@@ -29,6 +29,11 @@ class ContentUriImporter(
 
     private val appContext = context.applicationContext
 
+    suspend fun isNoteFile(uri: Uri): Boolean = withContext(Dispatchers.IO) {
+        readMimeType(uri) == NoteFile.MIME ||
+            ImportRules.extensionOf(readMetadata(uri).displayName ?: uri.lastPathSegment) == "4snote"
+    }
+
     suspend fun import(uri: Uri): ImportResult = withContext(Dispatchers.IO) {
         val metadata = readMetadata(uri)
         val mimeType = readMimeType(uri)

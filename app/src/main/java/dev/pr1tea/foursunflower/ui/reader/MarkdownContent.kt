@@ -37,6 +37,7 @@ fun MarkdownContent(
             items(blocks.size) { index ->
                 MarkdownBlock(
                     block = blocks[index],
+                    path = index.toString(),
                     modifier = Modifier.padding(vertical = 4.dp),
                 )
             }

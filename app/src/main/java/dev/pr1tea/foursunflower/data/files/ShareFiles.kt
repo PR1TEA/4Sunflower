@@ -16,6 +16,14 @@ internal class ShareFiles(cacheDir: File) {
         root.listFiles()?.filter { it.lastModified() < cutoff }?.forEach { it.deleteRecursively() }
     }
 
+    fun notes(name: String, bytes: ByteArray): File {
+        require(name.endsWith(".4snote") && File(name).name == name)
+        sweep()
+        val directory = File(root, UUID.randomUUID().toString())
+        check(directory.mkdirs())
+        return File(directory, name).apply { writeBytes(bytes) }
+    }
+
     fun prepare(source: File, originalName: String, title: String): File {
         val name = shareName(originalName, title, source.extension)
         sweep()

@@ -132,7 +132,7 @@
     <!-- Delete document -->
     <string name="document_delete">Delete document</string>
     <string name="document_delete_title">Delete document?</string>
-    <string name="document_delete_message">The library copy will be deleted. Your original file is not affected.</string>
+    <string name="document_delete_message">The library copy will be deleted. Your original file and annotations will be kept.</string>
 
     <!-- Sort and contents -->
     <string name="sort_label">Sort by</string>
@@ -158,7 +158,7 @@
     <string name="backup_export">Export library</string>
     <string name="backup_import">Import backup</string>
     <string name="backup_import_confirm_title">Import backup?</string>
-    <string name="backup_import_confirm_message">Your current library will be replaced by the contents of the backup.</string>
+    <string name="backup_import_confirm_message">Restoring replaces your entire library, including all annotations. Older backups contain no annotations.</string>
     <string name="backup_export_success">Backup exported</string>
     <string name="backup_export_failed">Export failed</string>
     <string name="backup_import_success">Backup restored</string>
@@ -166,4 +166,32 @@
     <string name="backup_import_incompatible">This backup was created by an incompatible version.</string>
 
     <string name="action_continue">Continue</string>
+
+    <string name="nav_notes">Notes</string>
+    <string name="notes_title">Annotations</string>
+    <string name="notes_edit">Annotate passage</string>
+    <string name="notes_general">Article note</string>
+    <string name="notes_select">Long-press to adjust the selection. Leave the note empty to highlight only.</string>
+    <string name="notes_range">Select 1–32,768 characters.</string>
+    <string name="notes_optional">Note (optional)</string>
+    <string name="notes_author">Author (optional)</string>
+    <string name="notes_highlight">Highlight</string>
+    <string name="notes_delete">Delete this annotation?</string>
+    <string name="notes_import">Import .4snote</string>
+    <string name="notes_hint">In the reader, tap the pencil to mark a passage or write an article note. Notes stay here even if you delete the article.</string>
+    <string name="notes_detached">No matching article</string>
+    <string name="notes_all">Toggle all</string>
+    <string name="notes_mark">Mark text</string>
+    <string name="notes_open">Read</string>
+    <string name="notes_export">Export</string>
+    <string name="notes_jump">Go to text</string>
+    <string name="notes_tap">Tap a passage</string>
+    <string name="notes_error">Could not transfer notes. Check the file format, size and permissions.</string>
+    <string name="notes_matched">An identical article is in your library.</string>
+    <string name="notes_unmatched">No exact match. Notes will stay separate until you import the identical file.</string>
+    <string name="notes_merge">Import %1$d entries? Existing IDs keep the local version, including any edits.</string>
+    <string name="notes_added">Added %1$d, kept %2$d local entries.</string>
+    <string name="notes_saved">Notes exported</string>
+    <string name="notes_selected">Selected %1$d. Includes quotes and author names.</string>
+    <string name="notes_share">Share</string>
 </resources>

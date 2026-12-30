@@ -20,33 +20,43 @@
 
 4Sunflower 有个书库。导入文章时，它会把文件复制一份，看看里面有没有标题，再把文章放进书库。原来的文件叫什么，放在哪儿，都不用改。以后想看，按标题或原来的文件名搜一下就行了。
 
-至于写文章，用你喜欢的文本编辑器就好。4Sunflower 只负责读。
+至于写文章，用你喜欢的文本编辑器就好。批注可以直接写在 4Sunflower 里。
+
+### 下载和安装
+
+[下载 4Sunflower](https://github.com/PR1TEA/4Sunflower/releases)
+
+需要 Android 12 或更高版本。第一次用，或者已经装了 v0.2.0，直接安装就行。
+
+**还在用 v0.1.0 的话，先别卸载。** 那一版的签名密钥丢了，没法直接升级。先在「设置」里导出书库，把 ZIP 存到「下载」目录或电脑上。确认备份能打开、文章都在，再卸载旧版，安装新版，从「设置」里导入备份。
+
+界面支持简体中文、繁體中文、English 和日本語。语言和明暗主题可以跟随系统，也可以自己选。
 
 ### 关于书库
 
-回到书库，点右上角的「+」，选一个 `.md`、`.markdown` 或 `.mdx` 文件。你也可以从文件管理器里选择「打开方式」，或者直接把文件分享给 4Sunflower。
+点书库右上角的「+」，选一个 `.md`、`.markdown` 或 `.mdx` 文件。也可以从文件管理器里选「打开方式」，或者把文件分享给 4Sunflower。
 
-长按一篇文章，可以给它分个类，再加几个标签。一篇文章只能放进一个分类，标签倒是可以有好几个。删掉分类，里面的文章会回到「未分类」。
+长按文章，可以给它分个类，加几个标签。书库按最近阅读、导入时间或标题排序。阅读时可以看目录、调字号和行距，读到哪里也会记下来。
 
-书库里可以按最近阅读、导入时间或标题排序。打开文章，目录里列的是正文里的标题。字号和行距可以自己调，读到哪里也会记下来。
+书库里放的是副本。你在别处改了原文，书库里那份不会跟着变。再导入一次，两篇都会留下。要是只改了文件名，打开的还是原来那篇。
 
-有件事得说清楚。既然导入的是副本，你在别的地方改了原文，书库里的那一份自然也不会跟着变。再导入一次，改过的文章和原来那篇会同时留在书库里。反过来，如果只改了文件名，内容没动，打开的还是原来那篇。
+目前还不支持表格、脚注、任务列表、HTML 区块和缩进式嵌套列表。
 
-源码版还可以把书库里的文章发给别人。长按文章，选「分享文章」，或者在阅读时点右上角的分享按钮。导入的是 Markdown，发出去的就是那份 Markdown。导入的是 ZIP，图片和包里的 `metadata.json` 也会一起发出去。后来在书库里改的分类和标签不会写回文件。
+### 批注和分享
+
+点阅读器右上角的铅笔，选「标注文字」，再点一段正文。默认选中整段，长按可以在段内调整范围。留空点「高亮」，写了批注就点「保存」。想给整篇文章写点东西，选「全文笔记」。
+
+再点铅笔，可以查看、修改或删除批注，点「定位」回到原文。底部「批注」页能看到所有文章的批注。
+
+**删了文章，批注和引文还在。** 导入同一份文件，批注就会回到原处。认的是整个文件的 SHA-256，改名没关系，多敲一个回车或重新打包 ZIP，倒可能认不出来了。
+
+- **发文章**，长按文章选「分享文章」，或点阅读器右上角的分享按钮。导入的是什么文件，发出去的就是什么文件，不会附带你写的批注。
+- **发批注**，在批注列表点「导出」，勾选要发的条目，点「分享批注」。对方在「批注」页点「导入 .4snote」，没有原文也能看。重复导入同一条批注时保留本地版本。
+- **存阅读笔记**，导出时选 Markdown。以后还想导回去，就选 `.4snote`。它是明文 JSON，含引文、笔记和署名。每份限一篇文章、10,000 条记录、8 MiB。
 
 ### 文章里有图片怎么办？
 
-比如，正文里有这么一行：
-
-```markdown
-![图片](./xxx.jpg)
-```
-
-`./xxx.jpg` 的意思是，去这篇文章所在的目录里找一个叫 `xxx.jpg` 的文件。
-
-问题在于，你用 Android 的文件选择器选中 `article.md`，交给阅读器的也就只有这个文件。至于它旁边的 `xxx.jpg`，阅读器并没有拿到。
-
-所以，把它们一起压缩成一个 ZIP，再从书库里导入就行了。
+正文里写了 `![图片](./xxx.jpg)`，你却只选了 `article.md`，旁边的 `xxx.jpg` 自然不会跟着过来。把它们一起压成 ZIP，再从书库导入就行了。
 
 ```text
 article.zip
@@ -55,9 +65,9 @@ article.zip
 └── metadata.json
 ```
 
-要压缩的是这几个文件，不要把外面那层文件夹也压进去。正文放在根目录，文件名随意，只能有一篇。图片可以放在子目录里，比如 `images/xxx.jpg`，正文里对应写成 `![图片](./images/xxx.jpg)`。
+根目录只能放一篇 Markdown，别把外面那层文件夹也压进去。图片可以放在子目录里，比如 `images/xxx.jpg`，正文里就写 `![图片](./images/xxx.jpg)`。
 
-至于 `metadata.json`，如果你觉得每次导入文章以后，还要在手机上一个一个地加标签很麻烦，可以把这些东西事先写好。
+`metadata.json` 可以不要。要是嫌在手机上加标签麻烦，可以像[内置文章](app/src/main/res/raw/sample_tech_stack.md)那样，事先把[这几行](app/src/main/res/raw/sample_metadata.json)写好。
 
 ```json
 {
@@ -67,51 +77,26 @@ article.zip
 }
 ```
 
-这就是[内置文章](app/src/main/res/raw/sample_tech_stack.md)用的[元数据](app/src/main/res/raw/sample_metadata.json)。还可以写 `date` 和 `category`，两者都是字符串。作者和日期显示在正文开头，同名的分类和标签会直接复用。没写 `title`，就用正文里找到的第一个标题，再找不到就用文件名。
+还可以写 `date` 和 `category`。作者和日期显示在正文开头。同名的分类和标签会直接复用。没写 `title` 就用正文里的第一个标题，再找不到就用文件名。
 
-当然，整个 `metadata.json` 都可以不要。只想看一篇纯文字的文章，连 ZIP 也用不着。
-
-几个具体的限制：
-
-- 正文用 UTF-8，最多 10 MiB。ZIP 压缩前后都不能超过 64 MiB，最多 512 项。元数据最多 64 KiB，单篇最多导入 32 个标签。
-- 图片支持 JPEG、PNG、WebP 和 GIF，按静态图片显示。只读压缩包内的相对路径，不去网上下载。找不到图片时显示替代文字。
-- 去重时算的是整个文件的 SHA-256。重新压缩同一篇文章，得到的 ZIP 不一定和原来的一样。
+- 正文用 UTF-8，最多 10 MiB。ZIP 压缩前后均不得超过 64 MiB，最多 512 项。元数据最多 64 KiB，单篇最多导入 32 个标签。
+- JPEG、PNG、WebP 和 GIF 按静态图片显示。只读 ZIP 里的相对路径，不从网上下载。
 
 ### 关于备份
 
-如果你打算换手机，记得先去「设置」里导出书库，把得到的 `.4sbackup` 文件带到新手机上，再从「设置」里恢复。
+换手机前，在「设置」里点「导出书库」。把 `.4sbackup` 带到新手机上，点「设置」里的「导入备份」。旧版的 ZIP 备份也从这里导入。
 
-**恢复会替换现在的书库，不会把两个书库合在一起。** 如果新手机上也有想保留的文章，先另做一份备份。
+备份里有文章、分类、标签和全部批注，包括找不到原文的批注。阅读位置和应用设置不在里面。
 
-文章用的 ZIP 和书库备份，里面装的东西不一样。前者是一篇文章和它用到的文件，后者还有整个书库的数据库，里面记着分类、标签以及它们和文章的关系。旧版导出的 ZIP 备份依然从「设置」里恢复。
+**恢复会替换整个书库。** 旧版备份里没有批注，恢复后，手机上原有的批注也会消失。想留下的，先单独导出。
 
-4Sunflower 不申请网络权限。书库和数据库放在应用的私有目录里，也不参与 Android 的系统备份和设备迁移。卸载应用会清掉这些副本，不会动你原来的文件。
-
-### 下载和安装
-
-需要 Android 12 或更高版本。界面有简体中文、繁體中文、English 和日本語，可以跟随系统，也可以在设置里单独选。浅色和深色模式也一样。
-
-**如果手机上还装着 v0.1.0，先别卸载。** 旧版的签名密钥丢失了。v0.2.0 沿用了原来的包名，但换了签名。Android 会拒绝覆盖安装，两个正式版也不能并存。安装被拒绝不会清掉旧书库，卸载旧版才会。
-
-1. 在旧版「设置」里导出书库，把 ZIP 存到「下载」目录或电脑上。确认备份成功、文件可读，再卸载旧版。
-2. 安装 [4Sunflower v0.2.0](releases/v0.2/4Sunflower-v0.2.0.apk)。第一次使用可以直接从这一步开始。
-3. 要找回旧书库，进新版「设置」导入刚才的 ZIP。不要用书库里的「+」。恢复会替换整个书库，所以先恢复，再导入新文章。
-
-旧备份包含文章、分类和标签，不含阅读位置、字号、行距、主题和应用内语言设置。卸载不会删除你自己保留的原始文件。详情见[发行说明](releases/v0.2/4Sunflower-v0.2.0-Release-Notes.md)和 [SHA-256 校验文件](releases/v0.2/SHA256SUMS.txt)。
-
-```sh
-adb install releases/v0.2/4Sunflower-v0.2.0.apk
-```
+4Sunflower 不申请网络权限。书库和数据库不参与 Android 系统备份和设备迁移。卸载应用会清掉书库和批注，不会动你自己保留的原始文件。
 
 ### 如果你想改一改
 
-比如，你想知道这篇文章里那些井号、星号和方括号到底是怎么变成标题、粗体和链接的，可以从 [markdown](app/src/main/java/dev/pr1tea/foursunflower/markdown) 看起。`BlockParser` 逐行处理标题、段落、列表、引用和代码块，`InlineParser` 再处理一段话里面的东西。两者都是纯 Kotlin，改完不用接手机就能跑解析测试。
+想知道井号、星号和方括号是怎么变成标题、粗体和链接的，可以从 [markdown](app/src/main/java/dev/pr1tea/foursunflower/markdown) 看起。如果只是嫌标题太大，看 [ui/markdown](app/src/main/java/dev/pr1tea/foursunflower/ui/markdown) 和 [ui/reader](app/src/main/java/dev/pr1tea/foursunflower/ui/reader) 就好。批注的显示和文件格式分别在 [ui/notes](app/src/main/java/dev/pr1tea/foursunflower/ui/notes) 和 [NoteFile.kt](app/src/main/java/dev/pr1tea/foursunflower/data/files/NoteFile.kt)。
 
-如果你嫌标题太大，倒是用不着翻解析器的代码。负责把它们显示在屏幕上的是 [ui/markdown](app/src/main/java/dev/pr1tea/foursunflower/ui/markdown) 和 [ui/reader](app/src/main/java/dev/pr1tea/foursunflower/ui/reader)。这里用的是 Jetpack Compose 和 Material 3，没有 WebView。文章里的图片按显示尺寸从 ZIP 里读取，不另外解压一份。
-
-再往下是 [data](app/src/main/java/dev/pr1tea/foursunflower/data)。文件副本放在 `filesDir/library/`，Room 管理文章、分类、标签和关联。导入看 `files/` 和 `repository/`，备份看 `backup/`。应用入口是 [MainActivity.kt](app/src/main/java/dev/pr1tea/foursunflower/MainActivity.kt)。
-
-构建使用 JDK 25、Android SDK 37 和仓库自带的 Gradle 9.6.0 Wrapper。AGP、Kotlin、KSP、Room 等依赖的版本在 [libs.versions.toml](gradle/libs.versions.toml) 里。
+构建用 JDK 25、Android SDK 37 和仓库自带的 Gradle Wrapper。依赖版本见 [libs.versions.toml](gradle/libs.versions.toml)。
 
 ```sh
 ./gradlew :app:assembleDebug
@@ -119,18 +104,17 @@ adb install releases/v0.2/4Sunflower-v0.2.0.apk
 ./gradlew :app:assembleRelease
 ```
 
-Debug 和正式版的包名不同，可以同时安装。`assembleRelease` 生成的是未签名的 APK。要覆盖安装已发布的正式版，需要使用同一把发布密钥签名。
+开好一个模拟器，运行 [`./tools/run-debug.sh`](tools/run-debug.sh) 就能安装并启动 4Sunflower Dev。要装到手机上，给脚本传入 `adb devices` 列出的设备序列号。Dev 和正式版各有自己的书库。`assembleRelease` 生成的 APK 未签名。
 
-接上测试设备后，可以运行 `./gradlew :app:connectedDebugAndroidTest`。这条命令结束时会卸载测试用的应用。如果你在 Debug 版里也存了文章，先备份，或者手动运行：
+设备测试建议用专门的模拟器。`connectedDebugAndroidTest` 结束时会卸载测试应用。要保留 Dev 里的书库，先备份，或手动运行下面的命令，记得换成自己的模拟器序列号。
 
 ```sh
+serial=emulator-5554
 ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
-adb install -r -t app/build/outputs/apk/debug/app-debug.apk
-adb install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-adb shell am instrument -w dev.pr1tea.foursunflower.debug.test/androidx.test.runner.AndroidJUnitRunner
+adb -s "$serial" install -r -t app/build/outputs/apk/debug/app-debug.apk
+adb -s "$serial" install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+adb -s "$serial" shell am instrument -w dev.pr1tea.foursunflower.debug.test/androidx.test.runner.AndroidJUnitRunner
 ```
-
-还有些东西目前读不了，比如 HTML 区块、表格、脚注、任务列表和缩进式嵌套列表。文件管理器如果没报对文件类型，分享菜单里也可能找不到 4Sunflower。这时候从书库里选文件就好。
 
 ## English
 
@@ -144,56 +128,56 @@ Download it to your phone, though, and try to find a particular paragraph a few 
 
 4Sunflower keeps a library. It copies the file, looks for a heading and lets you search by title or original filename. You can leave the original where it is and carry on writing in whichever editor you like.
 
-### Reading and organising articles
+### Download and installation
 
-Tap **+** in the library to choose a `.md`, `.markdown` or `.mdx` file. You can also use **Open with** or **Share** in a file manager. If the app doesn’t appear there, try the library picker.
+[Download 4Sunflower](https://github.com/PR1TEA/4Sunflower/releases)
 
-Long-press an article to give it one category and any number of tags. Deleting a category leaves its articles uncategorised. Sort the library by last read, import time or title. The reader builds a table of contents from headings, remembers your place and lets you adjust type size and line spacing.
+Requires Android 12 or later. Install the APK directly if you’re new to 4Sunflower or updating from v0.2.0.
 
-The copy in your library won’t change when you edit the original. Import the edited file and you’ll have both versions. Rename it without changing a byte and you’ll get the existing one back.
+**Still on v0.1.0? Back up before uninstalling.** The original signing key was lost, so Android won’t accept an in-place update. Export your library in Settings, save the ZIP in Downloads or on a computer and check that your articles are there. Then uninstall the old version, install v0.3.0 and restore the ZIP in Settings.
 
-In builds from source, long-press an article and choose **Share article**, or tap the share icon in the reader. Android shares the library copy in its original format. A ZIP includes its images and any `metadata.json` it came with. Changes to categories and tags in the library stay on your device.
+The interface supports English, Simplified Chinese, Traditional Chinese and Japanese. Language and light or dark mode can follow the system.
 
-### What about pictures?
+### The library
 
-`![Image](./xxx.jpg)` tells the reader to look for `xxx.jpg` next to the article. If you select just `article.md` in Android’s file picker, that’s the only file the reader gets.
+Tap **+** to import a `.md`, `.markdown` or `.mdx` file, or use **Open with** or **Share** in a file manager. Long-press an article to assign a category and tags. Sort by last read, import date or title. The reader builds a table of contents from headings, remembers your place and lets you adjust type size and line spacing.
 
-Zip the files together and import the ZIP with **+**. Put exactly one UTF-8 Markdown file at the root, without a surrounding folder. Images can sit next to it or in subdirectories such as `images/`. Use `![Image](./images/xxx.jpg)` for the latter.
+Edit the original and import it again, and you’ll have both versions. Just rename it and you’ll get the existing copy back.
 
-An optional `metadata.json` at the root can save you the trouble of typing tags on your phone. Here’s the [actual file](app/src/main/res/raw/sample_metadata.json) used by the [built-in article](app/src/main/res/raw/sample_tech_stack.md). All fields are optional. `title` falls back to the first heading, then the filename. `author` and `date` appear at the start of the article. `category` and `tags` reuse existing names.
+Tables, footnotes, task lists, HTML blocks and indented nested lists aren’t supported.
 
-- Markdown: 10 MiB. ZIP: 64 MiB both packed and unpacked, up to 512 entries. Metadata: 64 KiB and up to 32 tags per import.
-- JPEG, PNG, WebP and GIF display as still images. Only relative paths inside the archive are read. Missing or unreadable images fall back to alternate text.
-- The SHA-256 covers the whole file. Packing the same article twice can produce two different ZIPs.
+### Notes and sharing
 
-### Moving to another phone
+Tap the pencil, choose **Mark text** and tap a paragraph. Long-press to adjust the selection within it. Leave the comment blank for a highlight, or choose **Article note** to write about the whole article.
 
-Export a `.4sbackup` file in Settings, copy it to the other phone and restore it in Settings. **Restoring replaces the library. It doesn’t merge two libraries.** Legacy ZIP backups also go through Settings, not the article picker.
+Tap the pencil again to edit or delete notes or jump to a passage. The **Notes** tab keeps all your notes and quotes, even after you delete an article. Import the identical file to reconnect them. The app checks the SHA-256 of the whole file, so adding a newline or repacking a ZIP can break the match.
 
-The app doesn’t request network access. Its private library and database are excluded from Android backup and device transfer. Uninstalling removes the copies, not the originals.
+- **Share an article** from the reader or by long-pressing it in the library. You send the original file without your annotations.
+- **Share notes** by tapping **Export**, selecting entries and tapping **Share**. The recipient can choose **Import .4snote** in **Notes** without having the article. Importing a note again keeps the local version.
+- **Save a copy** as Markdown for reading or `.4snote` for reimport. A `.4snote` file contains plain JSON with quotes, comments and signatures. Each file covers one article, up to 10,000 entries and 8 MiB.
 
-### Installing and building
+### Pictures
 
-You’ll need Android 12 or later. The interface supports English, Simplified Chinese, Traditional Chinese and Japanese. Language and light or dark mode can follow the system or be set in the app.
+If you select only `article.md`, the reader won’t get the `xxx.jpg` next to it. Zip them together and import the ZIP with **+**. Put exactly one Markdown file at the root. Images can go in subdirectories if the paths match, for example `![Image](./images/xxx.jpg)`.
 
-**If you have v0.1.0, back up before uninstalling it.** The original signing key was lost. The package name is unchanged, so Android refuses an in-place update and the two releases cannot coexist. A rejected update leaves your library intact. Uninstalling deletes the private copy.
+The optional [metadata.json](app/src/main/res/raw/sample_metadata.json) can specify a title, author, date, category and tags. Without a title, the reader uses the first heading or the filename.
 
-Export the old library in Settings. Save its ZIP in Downloads or on a computer and check that it opens before uninstalling v0.1.0. Install the signed [v0.2.0 APK](releases/v0.2/4Sunflower-v0.2.0.apk), then restore the ZIP in Settings, not with **+**. Do this before importing new articles: restore replaces the library. The backup includes articles, categories and tags, but not reading positions or preferences. New users can install the APK directly.
+- UTF-8 Markdown up to 10 MiB. ZIP up to 64 MiB both packed and unpacked, with at most 512 entries. Metadata up to 64 KiB and 32 tags.
+- JPEG, PNG, WebP and GIF display as still images. The reader only loads relative paths inside the ZIP.
 
-See the [release notes](releases/v0.2/4Sunflower-v0.2.0-Release-Notes.md) and [checksums](releases/v0.2/SHA256SUMS.txt). To build from source, use JDK 25, Android SDK 37 and the included Gradle wrapper.
+### Backups
 
-```sh
-./gradlew :app:assembleDebug
-./gradlew :app:testDebugUnitTest
-./gradlew :app:connectedDebugAndroidTest
-./gradlew :app:assembleRelease
-```
+In **Settings**, choose **Export library**. Move the `.4sbackup` file to the other phone and choose **Import backup**. Older backup ZIPs go through Settings too.
 
-The device test task uninstalls the debug app afterwards. Back up any debug library you want to keep. Debug and release builds have separate package names. The release build is unsigned.
+Backups include articles, categories, tags and all notes, including those without an article. Reading positions and preferences stay on the phone. **Restoring replaces the entire library, including your notes.** Export notes separately before restoring an older backup that has none.
 
-If you want to change what counts as a heading, start in `markdown/`. If you just want headings to be smaller, look in `ui/markdown/` and `ui/reader/`. The parser is pure Kotlin. Jetpack Compose and Material 3 render the article without a WebView. `data/` handles imports, Room and backups. Dependencies are listed in [libs.versions.toml](gradle/libs.versions.toml).
+The app requests no network access. Android system backup and device transfer exclude the library and database. Uninstalling deletes local copies and notes but leaves your original files alone.
 
-HTML blocks, tables, footnotes, task lists and indented nested lists aren’t supported.
+### Building
+
+Use JDK 25, Android SDK 37 and the included Gradle wrapper. See the [build and test commands](#如果你想改一改) and [dependency versions](gradle/libs.versions.toml).
+
+Start one emulator and run [`./tools/run-debug.sh`](tools/run-debug.sh) to install and launch 4Sunflower Dev. For a phone, pass its serial number from `adb devices`. Dev has its own library. Use a dedicated emulator for `connectedDebugAndroidTest`, which uninstalls the test apps afterwards. The release build is unsigned.
 
 ## 许可证 / License
 

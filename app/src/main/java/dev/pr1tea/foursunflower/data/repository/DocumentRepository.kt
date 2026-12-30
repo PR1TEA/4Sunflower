@@ -75,7 +75,7 @@ class DocumentRepository(
                 val index = if (blocks.firstOrNull() is Block.Heading) 1 else 0
                 blocks.add(index, Block.Paragraph(listOf(Inline.Emphasis(listOf(Inline.Text(byline))))))
             }
-            ReaderDocument(entity.id, entity.title, blocks, archive)
+            ReaderDocument(entity.id, entity.title, blocks, entity.contentHash, archive)
         } ?: return null
         documentDao.markOpened(documentId, clock())
         return document

@@ -4,7 +4,6 @@
 package dev.pr1tea.foursunflower.ui
 
 import android.net.Uri
-
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -36,6 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.pr1tea.foursunflower.R
 import dev.pr1tea.foursunflower.data.files.ContentUriImporter
+import dev.pr1tea.foursunflower.data.local.dao.NoteDao
 import dev.pr1tea.foursunflower.data.repository.CategoryRepository
 import dev.pr1tea.foursunflower.data.repository.DocumentRepository
 import dev.pr1tea.foursunflower.data.repository.TagRepository
@@ -47,10 +47,11 @@ import dev.pr1tea.foursunflower.domain.model.RejectReason
 import dev.pr1tea.foursunflower.ui.category.CategoryDocumentsScreen
 import dev.pr1tea.foursunflower.ui.category.CategoryScreen
 import dev.pr1tea.foursunflower.ui.library.LibraryScreen
-import dev.pr1tea.foursunflower.ui.tags.TagDocumentsScreen
-import dev.pr1tea.foursunflower.ui.tags.TagScreen
+import dev.pr1tea.foursunflower.ui.notes.NotesHome
 import dev.pr1tea.foursunflower.ui.reader.ReaderRoute
 import dev.pr1tea.foursunflower.ui.settings.SettingsScreen
+import dev.pr1tea.foursunflower.ui.tags.TagDocumentsScreen
+import dev.pr1tea.foursunflower.ui.tags.TagScreen
 import dev.pr1tea.foursunflower.ui.theme.ThemeMode
 import kotlinx.coroutines.launch
 
@@ -59,6 +60,7 @@ import kotlinx.coroutines.launch
  */
 enum class HomeTab {
     Library,
+    Notes,
     Tags,
     Categories,
     Settings,
@@ -88,6 +90,8 @@ fun AppRoot(
     onProgressChange: (Long, Int) -> Unit,
     appLanguage: AppLanguage,
     onAppLanguageChange: (AppLanguage) -> Unit,
+    noteDao: NoteDao,
+    onNoteImport: (Uri) -> Unit,
     onShare: (Long) -> Unit,
     onExportBackup: (Uri) -> Unit,
     onImportBackup: (Uri) -> Unit,
@@ -116,6 +120,10 @@ fun AppRoot(
     ) { uri ->
         if (uri != null) {
             scope.launch {
+                if (contentUriImporter.isNoteFile(uri)) {
+                    onNoteImport(uri)
+                    return@launch
+                }
                 when (val result = contentUriImporter.import(uri)) {
                     is ImportResult.Imported -> openedDocumentId = result.documentId
 
@@ -149,6 +157,7 @@ fun AppRoot(
         externalDocumentId != null -> {
             BackHandler { onIncomingDocumentClosed() }
             ReaderRoute(
+                noteDao = noteDao,
                 documentId = externalDocumentId,
                 onShare = { onShare(externalDocumentId) },
                 repository = documentRepository,
@@ -163,6 +172,7 @@ fun AppRoot(
         documentId != null -> {
             BackHandler { openedDocumentId = null }
             ReaderRoute(
+                noteDao = noteDao,
                 documentId = documentId,
                 onShare = { onShare(documentId) },
                 repository = documentRepository,
@@ -246,6 +256,10 @@ fun AppRoot(
                             },
                         )
 
+                        HomeTab.Notes -> NotesHome(
+                            noteDao, onOpen = { openedDocumentId = it }, onImport = onNoteImport,
+                        )
+
                         HomeTab.Settings -> SettingsScreen(
                             themeMode = themeMode,
                             onThemeModeChange = onThemeModeChange,
@@ -309,6 +323,13 @@ private fun HomeNavigationBar(selected: HomeTab, onSelect: (HomeTab) -> Unit) {
                 )
             },
             label = { Text(text = stringResource(R.string.nav_categories)) },
+        )
+        NavigationBarItem(
+            selected = selected == HomeTab.Notes,
+            colors = itemColors,
+            onClick = { onSelect(HomeTab.Notes) },
+            icon = { Icon(painterResource(R.drawable.ic_notes), contentDescription = null) },
+            label = { Text(stringResource(R.string.nav_notes)) },
         )
         NavigationBarItem(
             selected = selected == HomeTab.Settings,

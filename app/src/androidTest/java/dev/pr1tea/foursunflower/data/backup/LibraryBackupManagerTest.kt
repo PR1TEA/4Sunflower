@@ -4,6 +4,8 @@
 package dev.pr1tea.foursunflower.data.backup
 
 import androidx.room.Room
+import dev.pr1tea.foursunflower.data.local.entity.Note
+import kotlinx.coroutines.flow.first
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.pr1tea.foursunflower.data.files.LibraryStorage
@@ -97,6 +99,8 @@ class LibraryBackupManagerTest {
         )
         sourceDb.tagDao().attach(DocumentTagCrossRef(documentId = documentId, tagId = tagId))
 
+        val detached = Note(contentHash = "b".repeat(64), title = "Deleted", body = "Keep this note")
+        sourceDb.noteDao().insert(detached)
         val backupFile = File(context.cacheDir, "backup-test.zip")
         backupFile.delete()
         val exported = exportFile(backupFile, sourceDb, sourceDbName, sourceStorage)
@@ -107,6 +111,7 @@ class LibraryBackupManagerTest {
         assertEquals(BackupResult.Success, restored)
 
         targetDb = openDatabase(targetDbName)
+        assertEquals(listOf(detached), targetDb.noteDao().observe(detached.contentHash).first())
         val document = targetDb.documentDao().findByHash(staged.contentHash)
         assertNotNull("還原後應找回文章", document)
         assertEquals("我的文章", document!!.title)
@@ -147,7 +152,15 @@ class LibraryBackupManagerTest {
 
     @Test
     fun legacyBackupStillRestores() = runBlocking {
-        sourceDb.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(TRUNCATE)").use { it.moveToFirst() }
+        // Recreate the shipped V1 schema and identity instead of relabelling a V2 file.
+        sourceDb.tagDao().insert(TagEntity(name = "legacy", color = COLOR))
+        sourceDb.openHelper.writableDatabase.apply {
+            execSQL("DROP TABLE notes")
+            execSQL("UPDATE room_master_table SET identity_hash = 'cd3c442b6a9edc68a1320f750b6b6e1b' WHERE id = 42")
+            version = 1
+            query("PRAGMA wal_checkpoint(TRUNCATE)").use { it.moveToFirst() }
+        }
+        sourceDb.close()
         val legacy = File(sourceDir.apply { mkdirs() }, "legacy.zip")
         ZipOutputStream(legacy.outputStream()).use { zip ->
             zip.putNextEntry(ZipEntry("manifest.json"))
@@ -156,6 +169,9 @@ class LibraryBackupManagerTest {
             context.getDatabasePath(sourceDbName).inputStream().use { it.copyTo(zip) }
         }
         assertEquals(BackupResult.Success, restoreFile(legacy, targetDb, targetDbName, targetStorage))
+        targetDb = openDatabase(targetDbName)
+        assertTrue(targetDb.noteDao().groups().first().isEmpty())
+        assertNotNull(targetDb.documentDao().tagId("legacy"))
     }
 
     @Test

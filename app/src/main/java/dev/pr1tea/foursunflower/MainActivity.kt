@@ -4,8 +4,8 @@
 package dev.pr1tea.foursunflower
 
 import android.content.Context
-import android.net.Uri
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -21,22 +21,24 @@ import dev.pr1tea.foursunflower.data.AppPreferences
 import dev.pr1tea.foursunflower.data.backup.BackupResult
 import dev.pr1tea.foursunflower.data.backup.FailureReason
 import dev.pr1tea.foursunflower.data.backup.LibraryBackupManager
-import dev.pr1tea.foursunflower.data.local.AppDatabase
 import dev.pr1tea.foursunflower.data.files.IntentUris
+import dev.pr1tea.foursunflower.data.local.AppDatabase
 import dev.pr1tea.foursunflower.domain.model.AppLanguage
 import dev.pr1tea.foursunflower.domain.model.ImportResult
 import dev.pr1tea.foursunflower.domain.model.RejectReason
 import dev.pr1tea.foursunflower.ui.AppRoot
 import dev.pr1tea.foursunflower.ui.common.withAppLanguage
+import dev.pr1tea.foursunflower.ui.notes.NoteImport
 import dev.pr1tea.foursunflower.ui.theme.FourSunflowerTheme
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
 
+    private var noteUri by mutableStateOf<Uri?>(null)
     private var shareJob: Job? = null
     private lateinit var preferences: AppPreferences
     private lateinit var graph: AppGraph
@@ -116,10 +118,15 @@ class MainActivity : ComponentActivity() {
                         // 重新建立 Activity，讓 attachBaseContext 套用新的 locale
                         recreate()
                     },
+                    noteDao = graph.database.noteDao(),
+                    onNoteImport = { noteUri = it },
                     onShare = ::shareArticle,
                     onExportBackup = ::exportBackup,
                     onImportBackup = ::importBackup,
                 )
+                noteUri?.let { uri ->
+                    NoteImport(uri, graph.database.noteDao()) { noteUri = null }
+                }
             }
         }
     }
@@ -218,6 +225,10 @@ class MainActivity : ComponentActivity() {
         setIntent(Intent(Intent.ACTION_MAIN))
 
         lifecycleScope.launch {
+            if (graph.contentUriImporter.isNoteFile(uri)) {
+                noteUri = uri
+                return@launch
+            }
             when (val result = graph.contentUriImporter.import(uri)) {
                 is ImportResult.Imported -> incomingDocumentId = result.documentId
 

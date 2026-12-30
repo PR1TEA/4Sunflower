@@ -32,6 +32,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import dev.pr1tea.foursunflower.markdown.model.Inline
 import kotlin.math.sqrt
+import dev.pr1tea.foursunflower.ui.notes.LocalNoteMarks
 
 /**
  * 把行內節點轉成 [AnnotatedString]。
@@ -78,6 +79,7 @@ private fun AnnotatedString.Builder.appendInlines(
  */
 @Composable
 fun MarkdownInlineText(
+    path: String,
     inlines: List<Inline>,
     modifier: Modifier = Modifier,
     style: TextStyle = LocalTextStyle.current,
@@ -87,13 +89,10 @@ fun MarkdownInlineText(
         background = MaterialTheme.colorScheme.surfaceVariant,
     )
     val archive = LocalImageArchive.current
-    if (archive == null) {
-        Text(text = inlines.toAnnotatedString(codeStyle), modifier = modifier, style = style)
-        return
-    }
+    val marks = LocalNoteMarks.current
 
     val standalone = inlines.singleOrNull() as? Inline.Image
-    if (standalone != null) {
+    if (archive != null && standalone != null) {
         BoxWithConstraints(modifier.fillMaxWidth()) {
             val width = constraints.maxWidth
             val bitmap = rememberArchiveImage(archive, standalone.destination, width, width * 3)
@@ -119,12 +118,14 @@ fun MarkdownInlineText(
         }
         annotated to ids
     }
-    if (images.isEmpty()) {
-        Text(text = text, modifier = modifier, style = style)
+    val marked = marks?.highlight(path, text) ?: text
+    val selectable = marks?.modifier(path, text.text, modifier) ?: modifier
+    if (archive == null || images.isEmpty()) {
+        Text(text = marked, modifier = selectable, style = style)
         return
     }
 
-    BoxWithConstraints(modifier) {
+    BoxWithConstraints(selectable) {
         val edge = minOf(maxWidth, 160.dp)
         // 同段圖片會同時留在記憶體中，共用取樣預算，重複引用只解碼一次。
         val destinations = remember(images) { images.keys.map { it.destination }.distinct() }
@@ -147,6 +148,6 @@ fun MarkdownInlineText(
                 Image(bitmap, contentDescription = null, modifier = Modifier.fillMaxSize())
             }
         }
-        Text(text = text, inlineContent = content, style = style)
+        Text(text = marked, inlineContent = content, style = style)
     }
 }

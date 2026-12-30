@@ -124,7 +124,7 @@
     <!-- ドキュメントの削除 -->
     <string name="document_delete">ドキュメントを削除</string>
     <string name="document_delete_title">ドキュメントを削除しますか？</string>
-    <string name="document_delete_message">ライブラリ内のコピーが削除されます。元のファイルは影響を受けません。</string>
+    <string name="document_delete_message">ライブラリのコピーを削除します。元のファイルとメモは残ります。</string>
 
     <!-- 並び順と目次 -->
     <string name="sort_label">並び順</string>
@@ -147,7 +147,7 @@
     <string name="backup_export">ライブラリを書き出す</string>
     <string name="backup_import">バックアップを読み込む</string>
     <string name="backup_import_confirm_title">バックアップを読み込みますか？</string>
-    <string name="backup_import_confirm_message">現在のライブラリはバックアップの内容に置き換わります。</string>
+    <string name="backup_import_confirm_message">メモを含むライブラリ全体を置き換えます。旧版のバックアップにメモは含まれません。</string>
     <string name="backup_export_success">バックアップを書き出しました</string>
     <string name="backup_export_failed">書き出しに失敗しました</string>
     <string name="backup_import_success">バックアップを復元しました</string>
@@ -155,4 +155,32 @@
     <string name="backup_import_incompatible">このバックアップは互換性のないバージョンで作成されています。</string>
 
     <string name="action_continue">続行</string>
+
+    <string name="nav_notes">メモ</string>
+    <string name="notes_title">注釈一覧</string>
+    <string name="notes_edit">選択範囲のメモ</string>
+    <string name="notes_general">記事メモ</string>
+    <string name="notes_select">長押しで範囲を調整できます。メモが空ならハイライトのみ保存します。</string>
+    <string name="notes_range">1～32768 文字を選択してください。</string>
+    <string name="notes_optional">メモ（任意）</string>
+    <string name="notes_author">署名（任意）</string>
+    <string name="notes_highlight">ハイライト</string>
+    <string name="notes_delete">このメモを削除しますか？</string>
+    <string name="notes_import">.4snote を読み込む</string>
+    <string name="notes_hint">閲覧画面の鉛筆から文章をマークしたり、記事メモを書いたりできます。記事を削除してもメモは残ります。</string>
+    <string name="notes_detached">記事なし</string>
+    <string name="notes_all">全選択・解除</string>
+    <string name="notes_mark">範囲指定</string>
+    <string name="notes_open">記事へ</string>
+    <string name="notes_export">書き出す</string>
+    <string name="notes_jump">本文へ</string>
+    <string name="notes_tap">段落をタップ</string>
+    <string name="notes_error">ファイル形式、サイズ、アクセス権限を確認してください。</string>
+    <string name="notes_matched">一致する記事があります。</string>
+    <string name="notes_unmatched">一致する記事がありません。メモは単独で保存され、同じファイルを読み込むと自動で関連付けられます。</string>
+    <string name="notes_merge">%1$d 件を読み込みますか？同じ ID の場合は編集を含む端末の内容を残します。</string>
+    <string name="notes_added">%1$d 件追加、%2$d 件は端末の内容を保持しました。</string>
+    <string name="notes_saved">書き出しました</string>
+    <string name="notes_selected">%1$d 件選択中。引用と署名を含みます。</string>
+    <string name="notes_share">共有</string>
 </resources>

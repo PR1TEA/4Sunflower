@@ -57,7 +57,7 @@ class ArticleReaderTest {
                 val importer = DefaultImportRepository(storage, dao, "Untitled")
                 (importer.import(testArticleZip().inputStream(), "test.zip", null) as ImportResult.Imported).documentId
             }
-            compose.setContent { FourSunflowerTheme { ReaderRoute(id, repository, onBack = {}, onShare = {}) } }
+            compose.setContent { FourSunflowerTheme { ReaderRoute(id, repository, onBack = {}, onShare = {}, noteDao = db.noteDao()) } }
             val description = "pixel"
             compose.waitUntil(10_000) {
                 compose.onAllNodesWithContentDescription(description).fetchSemanticsNodes().isNotEmpty()

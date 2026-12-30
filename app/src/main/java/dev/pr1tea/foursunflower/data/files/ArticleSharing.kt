@@ -14,9 +14,10 @@ import kotlinx.coroutines.withContext
 
 // Android MIME mappings for Markdown extensions vary across devices.
 class ArticleShareProvider : FileProvider() {
-    override fun getType(uri: Uri): String = when (ImportRules.normalizedExtension(uri.lastPathSegment)) {
+    override fun getType(uri: Uri): String = when (ImportRules.extensionOf(uri.lastPathSegment)) {
         in ImportRules.MARKDOWN_EXTENSIONS -> "text/markdown"
         "zip" -> "application/zip"
+        "4snote" -> NoteFile.MIME
         else -> super.getType(uri) ?: "application/octet-stream"
     }
 }

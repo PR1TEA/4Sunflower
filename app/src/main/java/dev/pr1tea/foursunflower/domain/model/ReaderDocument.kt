@@ -15,5 +15,6 @@ data class ReaderDocument(
     val id: Long,
     val title: String,
     val blocks: List<Block>,
+    val contentHash: String,
     val imageArchive: java.io.File? = null,
 )

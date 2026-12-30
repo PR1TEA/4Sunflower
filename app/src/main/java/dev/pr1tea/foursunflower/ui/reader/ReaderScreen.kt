@@ -3,16 +3,17 @@
 
 package dev.pr1tea.foursunflower.ui.reader
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -25,6 +26,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,12 +39,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.pr1tea.foursunflower.R
+import dev.pr1tea.foursunflower.data.local.dao.NoteDao
+import dev.pr1tea.foursunflower.data.local.entity.Note
 import dev.pr1tea.foursunflower.domain.model.ReaderFontSize
 import dev.pr1tea.foursunflower.domain.model.ReaderLineSpacing
 import dev.pr1tea.foursunflower.markdown.model.Block
 import dev.pr1tea.foursunflower.ui.markdown.LocalImageArchive
-import kotlinx.coroutines.launch
+import dev.pr1tea.foursunflower.ui.notes.*
 import java.io.File
+import kotlinx.coroutines.launch
 
 /**
  * 閱讀畫面。
@@ -54,6 +59,8 @@ import java.io.File
 @Composable
 fun ReaderScreen(
     title: String,
+    hash: String,
+    noteDao: NoteDao,
     blocks: List<Block>,
     onBack: () -> Unit,
     onShare: () -> Unit,
@@ -64,6 +71,22 @@ fun ReaderScreen(
     imageArchive: File? = null,
     onProgressChange: (Int) -> Unit = {},
 ) {
+    val notes by remember(hash, noteDao) { noteDao.observe(hash) }.collectAsState(emptyList())
+    var showNotes by remember { mutableStateOf(false) }
+    var marking by remember { mutableStateOf(false) }
+    var passage by remember { mutableStateOf<Passage?>(null) }
+    var editing by remember { mutableStateOf<Note?>(null) }
+    BackHandler(marking) { marking = false }
+    val marks = remember(notes, marking) {
+        NoteMarks(
+            notes.groupBy { it.path },
+            if (marking) { selected ->
+                passage = selected
+                marking = false
+            } else null,
+            edit = { editing = it },
+        )
+    }
     val listState = rememberLazyListState(
         initialFirstVisibleItemIndex = initialItemIndex.coerceIn(0, blocks.lastIndex.coerceAtLeast(0)),
     )
@@ -91,13 +114,13 @@ fun ReaderScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = title,
+                        text = if (marking) stringResource(R.string.notes_tap) else title,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(onClick = { if (marking) marking = false else onBack() }) {
                         Icon(
                             painter = painterResource(R.drawable.ic_arrow_back),
                             contentDescription = stringResource(R.string.action_back),
@@ -105,14 +128,21 @@ fun ReaderScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = onShare) {
+                    IconButton(onClick = { if (marking) marking = false else showNotes = true }) {
+                        Icon(
+                            painterResource(R.drawable.ic_notes),
+                            contentDescription = stringResource(if (marking) R.string.action_cancel else R.string.notes_title),
+                            tint = if (marking) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    if (!marking) IconButton(onClick = onShare) {
                         Icon(
                             painter = painterResource(R.drawable.ic_share),
                             contentDescription = stringResource(R.string.action_share),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    if (toc.isNotEmpty()) {
+                    if (!marking && toc.isNotEmpty()) {
                         IconButton(onClick = { showToc = true }) {
                             Icon(
                                 painter = painterResource(R.drawable.ic_toc),
@@ -134,7 +164,7 @@ fun ReaderScreen(
             colorScheme = MaterialTheme.colorScheme,
             typography = readerTypography,
         ) {
-            CompositionLocalProvider(LocalImageArchive provides imageArchive) {
+            CompositionLocalProvider(LocalImageArchive provides imageArchive, LocalNoteMarks provides marks) {
                 MarkdownContent(
                     blocks = blocks,
                     modifier = Modifier
@@ -144,6 +174,23 @@ fun ReaderScreen(
                 )
             }
         }
+    }
+
+    if (passage != null || editing != null) {
+        NoteEditor(noteDao, hash, title, editing, passage) { editing = null; passage = null }
+    }
+    if (showNotes) {
+        NotesSheet(
+            noteDao, hash, title, notes, onDismiss = { showNotes = false },
+            onSelect = { showNotes = false; marking = true },
+            onJump = { note ->
+                val index = note.path.substringBefore('.').toIntOrNull()
+                if (index != null && index in blocks.indices) {
+                    showNotes = false
+                    scope.launch { listState.animateScrollToItem(index) }
+                }
+            },
+        )
     }
 
     if (showToc) {

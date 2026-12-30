@@ -15,53 +15,57 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import dev.pr1tea.foursunflower.markdown.model.Block
 import dev.pr1tea.foursunflower.markdown.model.ListItem
+import dev.pr1tea.foursunflower.ui.notes.LocalNoteMarks
 
 /**
  * 單一區塊的渲染分派。新增 [Block] 型別時，這裡的 `when` 會因不窮盡而編譯失敗，
  * 藉此強制補上對應的渲染分支。
  */
 @Composable
-fun MarkdownBlock(block: Block, modifier: Modifier = Modifier) {
+fun MarkdownBlock(block: Block, path: String, modifier: Modifier = Modifier) {
     when (block) {
         is Block.Heading -> MarkdownInlineText(
+            path = path,
             inlines = block.inlines,
             modifier = modifier,
             style = headingStyle(block.level),
         )
 
         is Block.Paragraph -> MarkdownInlineText(
+            path = path,
             inlines = block.inlines,
             modifier = modifier,
             style = MaterialTheme.typography.bodyLarge,
         )
 
         is Block.BlockQuote -> Column(modifier = modifier.padding(start = QUOTE_INDENT)) {
-            block.blocks.forEach { child -> MarkdownBlock(child, Modifier.padding(vertical = BLOCK_GAP)) }
+            block.blocks.forEachIndexed { i, child -> MarkdownBlock(child, "$path.$i", Modifier.padding(vertical = BLOCK_GAP)) }
         }
 
         is Block.BulletList -> Column(modifier = modifier) {
-            block.items.forEach { item -> ListItemRow(marker = "•", item = item) }
+            block.items.forEachIndexed { i, item -> ListItemRow("•", item, "$path.$i") }
         }
 
         is Block.OrderedList -> Column(modifier = modifier) {
             block.items.forEachIndexed { position, item ->
-                ListItemRow(marker = "${block.start + position}.", item = item)
+                ListItemRow(marker = "${block.start + position}.", item = item, path = "$path.$position")
             }
         }
 
-        is Block.CodeBlock -> CodeBlockContent(block = block, modifier = modifier)
+        is Block.CodeBlock -> CodeBlockContent(block = block, path = path, modifier = modifier)
 
         Block.ThematicBreak -> HorizontalDivider(modifier = modifier.padding(vertical = BLOCK_GAP))
     }
 }
 
 @Composable
-private fun ListItemRow(marker: String, item: ListItem, modifier: Modifier = Modifier) {
+private fun ListItemRow(marker: String, item: ListItem, path: String, modifier: Modifier = Modifier) {
     Row(modifier = modifier.fillMaxWidth()) {
         Text(
             text = marker,
@@ -69,21 +73,23 @@ private fun ListItemRow(marker: String, item: ListItem, modifier: Modifier = Mod
             style = MaterialTheme.typography.bodyLarge,
         )
         Column(modifier = Modifier.weight(1f)) {
-            item.blocks.forEach { child -> MarkdownBlock(child) }
+            item.blocks.forEachIndexed { i, child -> MarkdownBlock(child, "$path.$i") }
         }
     }
 }
 
 @Composable
-private fun CodeBlockContent(block: Block.CodeBlock, modifier: Modifier = Modifier) {
+private fun CodeBlockContent(block: Block.CodeBlock, path: String, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surfaceVariant,
         shape = MaterialTheme.shapes.small,
     ) {
+        val marks = LocalNoteMarks.current
+        val text = AnnotatedString(block.code)
         Text(
-            text = block.code,
-            modifier = Modifier
+            text = marks?.highlight(path, text) ?: text,
+            modifier = (marks?.modifier(path, block.code, Modifier) ?: Modifier)
                 .padding(CODE_PADDING)
                 .horizontalScroll(rememberScrollState()),
             style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),

@@ -110,8 +110,9 @@ class LibraryBackupManager(
                 ?: return@withContext BackupResult.Failure(FailureReason.INVALID_ARCHIVE)
 
             val format = manifest.optInt(KEY_FORMAT, -1)
+            val dbVersion = manifest.optInt(KEY_DB_VERSION, -1)
             if (format !in 1..FORMAT_VERSION ||
-                manifest.optInt(KEY_DB_VERSION, -1) != AppDatabase.VERSION
+                dbVersion !in 1..AppDatabase.VERSION
             ) {
                 return@withContext BackupResult.Failure(FailureReason.UNSUPPORTED_VERSION)
             }
@@ -121,7 +122,7 @@ class LibraryBackupManager(
             }
             val backedUpDatabase = File(stagingDir, DATABASE_ENTRY)
             val files = File(stagingDir, LIBRARY_DIRECTORY).listFiles().orEmpty()
-            if (files.size != manifest.optInt(KEY_DOCUMENT_COUNT, -1) || !validLibrary(backedUpDatabase, files)) {
+            if (files.size != manifest.optInt(KEY_DOCUMENT_COUNT, -1) || !validLibrary(backedUpDatabase, files, dbVersion)) {
                 return@withContext BackupResult.Failure(FailureReason.INVALID_ARCHIVE)
             }
 
@@ -220,15 +221,16 @@ class LibraryBackupManager(
     }
 
     /** Validate the Room identity and every content-addressed file before touching the live library. */
-    private fun validLibrary(file: File, files: Array<out File>): Boolean = runCatching {
+    private fun validLibrary(file: File, files: Array<out File>, version: Int): Boolean = runCatching {
         val identityQuery = "SELECT identity_hash FROM room_master_table WHERE id = 42"
-        val identity = database.openHelper.readableDatabase.query(identityQuery).use {
+        // V1 has no notes table. Room migrates the restored database on first open.
+        val identity = if (version == 1) "cd3c442b6a9edc68a1320f750b6b6e1b" else database.openHelper.readableDatabase.query(identityQuery).use {
             check(it.moveToFirst())
             it.getString(0)
         }
         val pending = files.associateBy { it.name }.toMutableMap()
         SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
-            if (db.version != AppDatabase.VERSION) return false
+            if (db.version != version) return false
             db.rawQuery(identityQuery, null).use { if (!it.moveToFirst() || it.getString(0) != identity) return false }
             db.rawQuery("PRAGMA quick_check", null).use { if (!it.moveToFirst() || it.getString(0) != "ok") return false }
             db.rawQuery("SELECT localFileName, contentHash, fileSize FROM documents", null).use { rows ->

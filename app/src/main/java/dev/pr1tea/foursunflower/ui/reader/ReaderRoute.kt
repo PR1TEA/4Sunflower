@@ -17,6 +17,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -25,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.pr1tea.foursunflower.R
+import dev.pr1tea.foursunflower.data.local.dao.NoteDao
 import dev.pr1tea.foursunflower.data.repository.DocumentRepository
 import dev.pr1tea.foursunflower.domain.model.ReaderDocument
 import dev.pr1tea.foursunflower.domain.model.ReaderFontSize
@@ -41,6 +43,7 @@ fun ReaderRoute(
     repository: DocumentRepository,
     onBack: () -> Unit,
     onShare: () -> Unit,
+    noteDao: NoteDao,
     modifier: Modifier = Modifier,
     fontSize: ReaderFontSize = ReaderFontSize.Normal,
     lineSpacing: ReaderLineSpacing = ReaderLineSpacing.Normal,
@@ -58,18 +61,22 @@ fun ReaderRoute(
 
     val current = document
     when {
-        current != null -> ReaderScreen(
-            title = current.title,
-            onShare = onShare,
-            blocks = current.blocks,
-            imageArchive = current.imageArchive,
-            onBack = onBack,
-            modifier = modifier,
-            fontSize = fontSize,
-            lineSpacing = lineSpacing,
-            initialItemIndex = initialItemIndex,
-            onProgressChange = onProgressChange,
-        )
+        current != null -> key(current.contentHash) {
+            ReaderScreen(
+                title = current.title,
+                hash = current.contentHash,
+                noteDao = noteDao,
+                onShare = onShare,
+                blocks = current.blocks,
+                imageArchive = current.imageArchive,
+                onBack = onBack,
+                modifier = modifier,
+                fontSize = fontSize,
+                lineSpacing = lineSpacing,
+                initialItemIndex = initialItemIndex,
+                onProgressChange = onProgressChange,
+            )
+        }
 
         failed -> ReaderMessage(
             message = stringResource(R.string.reader_error),
