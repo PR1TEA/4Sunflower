@@ -7,6 +7,8 @@
     <string name="app_name">4Sunflower</string>
 
     <!-- Common actions -->
+    <string name="action_share">Share article</string>
+    <string name="share_failed">Could not share this article. Check that the file is available and try again.</string>
     <string name="action_back">Back</string>
 
     <!-- Bottom navigation -->

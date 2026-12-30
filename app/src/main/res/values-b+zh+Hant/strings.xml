@@ -3,6 +3,8 @@
     <string name="app_name">4Sunflower</string>
 
     <!-- 通用動作 -->
+    <string name="action_share">分享文章</string>
+    <string name="share_failed">無法分享文章，請確認檔案可用後重試。</string>
     <string name="action_back">返回</string>
 
     <!-- 底部導覽 -->

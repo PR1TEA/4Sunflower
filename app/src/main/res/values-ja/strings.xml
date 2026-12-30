@@ -4,6 +4,8 @@
     <string name="app_name">4Sunflower</string>
 
     <!-- 共通 -->
+    <string name="action_share">記事を共有</string>
+    <string name="share_failed">記事を共有できません。ファイルを確認してから、もう一度お試しください。</string>
     <string name="action_back">戻る</string>
 
     <!-- ボトムナビゲーション -->

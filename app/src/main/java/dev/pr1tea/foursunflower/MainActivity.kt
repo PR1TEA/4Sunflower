@@ -29,12 +29,15 @@ import dev.pr1tea.foursunflower.domain.model.RejectReason
 import dev.pr1tea.foursunflower.ui.AppRoot
 import dev.pr1tea.foursunflower.ui.common.withAppLanguage
 import dev.pr1tea.foursunflower.ui.theme.FourSunflowerTheme
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
+    private var shareJob: Job? = null
     private lateinit var preferences: AppPreferences
     private lateinit var graph: AppGraph
     private lateinit var backupManager: LibraryBackupManager
@@ -113,6 +116,7 @@ class MainActivity : ComponentActivity() {
                         // 重新建立 Activity，讓 attachBaseContext 套用新的 locale
                         recreate()
                     },
+                    onShare = ::shareArticle,
                     onExportBackup = ::exportBackup,
                     onImportBackup = ::importBackup,
                 )
@@ -174,6 +178,23 @@ class MainActivity : ComponentActivity() {
                     R.string.backup_import_failed
                 }
                 Toast.makeText(this@MainActivity, message, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    private fun shareArticle(documentId: Long) {
+        if (shareJob?.isActive == true) return
+        shareJob = lifecycleScope.launch {
+            try {
+                val send = graph.articleSharing.sendIntent(documentId)
+                val chooser = Intent.createChooser(send, getString(R.string.action_share))
+                // Avoid offering our own import action as a share destination.
+                chooser.putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(componentName))
+                startActivity(chooser)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Toast.makeText(this@MainActivity, R.string.share_failed, Toast.LENGTH_LONG).show()
             }
         }
     }

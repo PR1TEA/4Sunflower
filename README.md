@@ -32,6 +32,8 @@
 
 有件事得说清楚。既然导入的是副本，你在别的地方改了原文，书库里的那一份自然也不会跟着变。再导入一次，改过的文章和原来那篇会同时留在书库里。反过来，如果只改了文件名，内容没动，打开的还是原来那篇。
 
+源码版还可以把书库里的文章发给别人。长按文章，选「分享文章」，或者在阅读时点右上角的分享按钮。导入的是 Markdown，发出去的就是那份 Markdown。导入的是 ZIP，图片和包里的 `metadata.json` 也会一起发出去。后来在书库里改的分类和标签不会写回文件。
+
 ### 文章里有图片怎么办？
 
 比如，正文里有这么一行：
@@ -149,6 +151,8 @@ Tap **+** in the library to choose a `.md`, `.markdown` or `.mdx` file. You can 
 Long-press an article to give it one category and any number of tags. Deleting a category leaves its articles uncategorised. Sort the library by last read, import time or title. The reader builds a table of contents from headings, remembers your place and lets you adjust type size and line spacing.
 
 The copy in your library won’t change when you edit the original. Import the edited file and you’ll have both versions. Rename it without changing a byte and you’ll get the existing one back.
+
+In builds from source, long-press an article and choose **Share article**, or tap the share icon in the reader. Android shares the library copy in its original format. A ZIP includes its images and any `metadata.json` it came with. Changes to categories and tags in the library stay on your device.
 
 ### What about pictures?
 

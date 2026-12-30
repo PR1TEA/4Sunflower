@@ -4,6 +4,7 @@
 package dev.pr1tea.foursunflower.data
 
 import android.content.Context
+import dev.pr1tea.foursunflower.data.files.ArticleSharing
 import dev.pr1tea.foursunflower.R
 import dev.pr1tea.foursunflower.data.files.ContentUriImporter
 import dev.pr1tea.foursunflower.data.files.LibraryStorage
@@ -27,6 +28,8 @@ class AppGraph private constructor(context: Context) {
     val database: AppDatabase = AppDatabase.build(appContext)
 
     val storage: LibraryStorage = LibraryStorage.forContext(appContext)
+
+    val articleSharing = ArticleSharing(appContext, storage, database.documentDao())
 
     val documentRepository: DocumentRepository = DocumentRepository(
         documentDao = database.documentDao(),
@@ -54,6 +57,7 @@ class AppGraph private constructor(context: Context) {
      */
     suspend fun initialize() {
         runCatching { storage.sweepTemporaryFiles() }
+        runCatching { articleSharing.sweep() }
         runCatching {
             LibraryBootstrap(
                 context = appContext,

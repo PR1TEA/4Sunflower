@@ -56,6 +56,7 @@ fun ReaderScreen(
     title: String,
     blocks: List<Block>,
     onBack: () -> Unit,
+    onShare: () -> Unit,
     modifier: Modifier = Modifier,
     fontSize: ReaderFontSize = ReaderFontSize.Normal,
     lineSpacing: ReaderLineSpacing = ReaderLineSpacing.Normal,
@@ -104,6 +105,13 @@ fun ReaderScreen(
                     }
                 },
                 actions = {
+                    IconButton(onClick = onShare) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_share),
+                            contentDescription = stringResource(R.string.action_share),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     if (toc.isNotEmpty()) {
                         IconButton(onClick = { showToc = true }) {
                             Icon(

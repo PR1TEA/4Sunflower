@@ -88,6 +88,7 @@ fun AppRoot(
     onProgressChange: (Long, Int) -> Unit,
     appLanguage: AppLanguage,
     onAppLanguageChange: (AppLanguage) -> Unit,
+    onShare: (Long) -> Unit,
     onExportBackup: (Uri) -> Unit,
     onImportBackup: (Uri) -> Unit,
 ) {
@@ -149,6 +150,7 @@ fun AppRoot(
             BackHandler { onIncomingDocumentClosed() }
             ReaderRoute(
                 documentId = externalDocumentId,
+                onShare = { onShare(externalDocumentId) },
                 repository = documentRepository,
                 onBack = onIncomingDocumentClosed,
                 fontSize = fontSize,
@@ -162,6 +164,7 @@ fun AppRoot(
             BackHandler { openedDocumentId = null }
             ReaderRoute(
                 documentId = documentId,
+                onShare = { onShare(documentId) },
                 repository = documentRepository,
                 onBack = { openedDocumentId = null },
                 fontSize = fontSize,
@@ -222,6 +225,7 @@ fun AppRoot(
                             repository = documentRepository,
                             categoryRepository = categoryRepository,
                             tagRepository = tagRepository,
+                            onShare = onShare,
                             onImportClick = { pickDocument.launch(arrayOf("*/*")) },
                             onOpenDocument = { openedDocumentId = it },
                         )

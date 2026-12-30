@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -57,6 +59,7 @@ fun DocumentActionsSheet(
     documentRepository: DocumentRepository,
     categoryRepository: CategoryRepository,
     tagRepository: TagRepository,
+    onShare: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val document by remember(documentId) {
@@ -91,6 +94,13 @@ fun DocumentActionsSheet(
 
             Spacer(modifier = Modifier.height(16.dp))
 
+            TextButton(onClick = onShare, enabled = current != null) {
+                Icon(painterResource(R.drawable.ic_share), contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.action_share))
+            }
+            HorizontalDivider()
+            Spacer(Modifier.height(16.dp))
             SectionLabel(text = stringResource(R.string.document_actions_category))
 
             if (current != null) {

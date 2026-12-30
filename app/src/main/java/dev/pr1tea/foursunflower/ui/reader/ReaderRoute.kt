@@ -40,6 +40,7 @@ fun ReaderRoute(
     documentId: Long,
     repository: DocumentRepository,
     onBack: () -> Unit,
+    onShare: () -> Unit,
     modifier: Modifier = Modifier,
     fontSize: ReaderFontSize = ReaderFontSize.Normal,
     lineSpacing: ReaderLineSpacing = ReaderLineSpacing.Normal,
@@ -59,6 +60,7 @@ fun ReaderRoute(
     when {
         current != null -> ReaderScreen(
             title = current.title,
+            onShare = onShare,
             blocks = current.blocks,
             imageArchive = current.imageArchive,
             onBack = onBack,

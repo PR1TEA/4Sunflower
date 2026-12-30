@@ -64,6 +64,7 @@ fun LibraryScreen(
     tagRepository: TagRepository,
     onImportClick: () -> Unit,
     onOpenDocument: (Long) -> Unit,
+    onShare: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
@@ -244,6 +245,10 @@ fun LibraryScreen(
             documentRepository = repository,
             categoryRepository = categoryRepository,
             tagRepository = tagRepository,
+            onShare = {
+                actionsDocumentId = null
+                onShare(id)
+            },
             onDismiss = { actionsDocumentId = null },
         )
     }
