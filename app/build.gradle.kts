@@ -25,6 +25,7 @@ android {
             // 與 release 使用不同 applicationId，兩者可同時安裝，
             // 測試 debug 版本時不會覆蓋或誤刪正式版的書庫資料
             applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
         }
         release {
             optimization {

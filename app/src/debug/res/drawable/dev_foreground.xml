@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <inset
+            android:drawable="@mipmap/ic_launcher_foreground"
+            android:insetLeft="14%"
+            android:insetRight="14%"
+            android:insetTop="6%"
+            android:insetBottom="22%" />
+    </item>
+    <!-- Keep DEV visible even when the launcher applies a monochrome theme. -->
+    <item>
+        <vector
+            android:width="108dp"
+            android:height="108dp"
+            android:viewportWidth="108"
+            android:viewportHeight="108">
+            <path
+                android:fillColor="#172B49"
+                android:fillType="evenOdd"
+                android:pathData="M36,62 H41 C49,62 49,74 41,74 H36 Z M39,65 V71 H41 C45,71 45,65 41,65 Z
+                    M49,62 H58 V65 H52 V66.6 H57 V69.4 H52 V71 H58 V74 H49 Z
+                    M60,62 H63.5 L66,70 L68.5,62 H72 L67.8,74 H64.2 Z" />
+        </vector>
+    </item>
+</layer-list>
